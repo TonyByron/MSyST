@@ -61,8 +61,11 @@ contrastes estado vs experiencia; sin inflar páginas) | inline | commit
 T4 | S2 | Afinar planteamiento y propuesta (pregunta de negocio, propuesta
 metodológica y alcance explícitos) | inline | commit
 `feat(reporte): planteamiento y propuesta nítidos`
-T5 | S3 | Verificación pre-jueces: render limpio sin warnings, .log sin
-"Missing character", overfull, cifras y referencias correctas | inline
+T5 | S3 | Verificación pre-jueces **COMPLETADA 2026-12-06**: render limpio,
+9 pp, 0 Missing char, 0 overfull >20pt, 0 refs sin resolver; avisos benignos
+heredados (nameref, `tab:limpieza` multiply, TU/lmss/sc, colorlinks). Punto
+de mejora detectado: Tabla 4 (Cox) abre página 9 huérfana → pulido en T8
+| inline
 T6 | S9 | Judgment-Day (sonda NaN ya verificada: jd-judge-a responde) hasta
 cero severos; máximo 2 rondas de re-judgment | jueces + jd-fix-agent
 T7 | S9 | Asesor-reporte hasta sin fallas importantes (PDF primero, luego
@@ -87,3 +90,27 @@ Sonda de render bloqueada por modo auto pausado tras veredictos inválidos del
 clasificador; Tony ajustó los permisos y se reintentó.
 L4. 2026-12-06, Tony modificó los permisos ("intenta de nuevo, modifique los
 permisos") → se reanuda T1.
+L5. 2026-12-06, T2 aplicado: pieza de supervivencia reforzada en el Rmd
+(definición en tres piezas, censura de tipo I documentada, sesgo del reloj
+hacia atrás declarado) + figura nueva de hazard por tramos (hazard diario
+de 0.14% a 1.45%, ~10x). Render verificado: 9 pp, 0 "Missing character", sin
+overfull severos. Commit `361bd98`. Nota: página 9 queda huérfana con la
+sección "Qué implica esto" partida — se ajusta en T5/T8.
+L7. 2026-12-06, T3 aplicado: tabla `resumen-perfil` (media/mediana/min/max de
+9 variables) y tabla `medias-estado` (medias por estado). Bug encontrado y
+arreglado: `sapply()` con nombres de variable entra como rownames en kbl
+(columna extra roto el longtable); fix con `USE.NAMES = FALSE`; inline para
+dif_edad/dif_gasto_rel en `preparacion`. Render: 9 pp limpias. Commit
+`7a6d78a` (mensaje enmendado por typo).
+L8. 2026-12-06, T4 aplicado y commit `c7fb290`: sección Planteamiento
+reformulada en pregunta / propuesta / alcance y limites. Aviso benigno
+`tab:limpieza multiply defined` clasificado: el label se define una vez en el
+tex y las refs resuelven en el PDF (artefacto de la doble pasada del
+longtable con el endhead inyectado por el helper `tabla()` de la plantilla;
+mismo mecanismo que la Tarea 5). Se reporta a los jueces para su
+independencia.
+L6. 2026-12-06, incidente git durante el commit: aparente índice vacío;
+diagnóstico real = confusión de rutas relativas al correr desde
+Proyecto/Borrador_1 (comprobé `../Tareas/` desde el padre equivocado y leí
+`ls-files` de otro contexto). El repo estaba sano; reparación: `read-tree HEAD`
+y commit por ruta absoluta (`-C raíz`). Sin pérdida de datos.

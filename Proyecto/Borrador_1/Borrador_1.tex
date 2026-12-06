@@ -1,0 +1,701 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  10pt,
+  titlepage]{article}
+\usepackage{xcolor}
+\usepackage[a4paper, includeheadfoot, margin=2.54cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% ============================================================
+% Preambulo moderno para Tarea Práctica 1
+% Basado en la plantilla original del autor.
+% Se conservan las interfaces: \materia, \TituloTarea, \Tony y \titulo.
+% ============================================================
+
+% Asegura que los .sty locales se encuentren dentro de la carpeta plantilla/
+\makeatletter
+%\def\input@path{{plantilla/}}
+\makeatother
+
+\usepackage{fontspec}      % Si no lo tienes, añádelo antes de babel
+\usepackage[spanish,es-tabla,activeacute]{babel}
+\selectlanguage{spanish}
+\spanishdecimal{.}
+
+\usepackage{varios}
+\usepackage{needspace}  % evita que tablas cortas se partan entre páginas
+\usepackage{tikz}       % portada ejecutiva (bloques y KPIs)
+\graphicspath{{plantilla/}}
+% ------------------------------------------------------------------
+% Paleta Línea 12 (Línea Dorada) — sobrescribe los colores UNAM.
+% Todo lo que ya usa estos nombres (portada, secciones, cajas,
+% hipervínculos) hereda el dorado automáticamente.
+% ------------------------------------------------------------------
+\definecolor{UNAMBlue}{HTML}{006199}        % dorado principal
+\definecolor{UNAMAccent}{HTML}{8A6A16}      % dorado oscuro (contraste)
+\definecolor{UNAMLightBlue}{HTML}{F3E7C6}   % fondo claro dorado
+\definecolor{UNAMLightAccent}{HTML}{EAD6A0} % fondo claro dorado oscuro
+\definecolor{UNAMMuted}{HTML}{5B5B5B}       % gris neutro, sin cambio
+\definecolor{UNAMText}{HTML}{262626}        % texto principal
+\definecolor{UNAMLightGray}{HTML}{FBF9F4}   % blanco hueso
+
+% Matemáticas modernas para XeLaTeX
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+
+\renewcommand{\labelitemi}{$\bullet$}
+\renewcommand{\labelitemii}{$\circ$}
+
+% ============================================================
+% Identidad del documento: conservar estos comandos
+% ============================================================
+\newcommand{\materia}{Divvy · Renta de bicicletas en línea}
+\newcommand{\TituloTarea}{Retención de clientes en Divvy}
+%\newcommand{\Tony}{\textsc{Anthonie Byron Ornelas Clement}}
+
+% Autores
+\newcommand{\Autores}{
+    \textsc{Aguirre Garcia Abraham Isaias}\\
+    \textsc{Castillo C\'ordoba Alfa Cecilia}\\
+    \textsc{Larios Huitron Michelle}\\
+    \textsc{Ornelas Clement Anthonie Byron}
+}
+
+% ============================================================
+% Portada (opción 2 — reporte de decisión con KPIs)
+% NOTA: las cifras de los KPIs provienen del análisis del Rmd;
+% si la base o el modelo cambian, sincronizarlas a mano aquí.
+% ============================================================
+\definecolor{PortNavy}{HTML}{264653}
+\definecolor{PortTeal}{HTML}{2A9D8F}
+\definecolor{PortFuga}{HTML}{F77F00}
+\definecolor{PortAcento}{HTML}{F77F00}
+\definecolor{PortMuted}{HTML}{65727A}
+
+\newcommand{\titulo}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[PortNavy] (current page.north west) rectangle ([yshift=-8.5cm]current page.north east);
+    \node[anchor=north west, text width=17.8cm] at ([xshift=1.6cm,yshift=-1.5cm]current page.north west) {
+      {\sffamily\fontsize{13}{16}\selectfont\color{white!75!PortNavy}INFORME EJECUTIVO DE RETENCIÓN}\\[0.45cm]
+      {\sffamily\fontsize{36}{42}\selectfont\bfseries\color{white} \TituloTarea\\[0.3cm]
+       \fontsize{15}{20}\selectfont\mdseries ¿Qué modificación al producto mejora la retención de clientes?}
+    };
+    \node[anchor=north west, text width=17.8cm] at ([xshift=1.6cm,yshift=-9.6cm]current page.north west) {
+      {\sffamily\small\color{PortMuted}LO QUE ENCONTRAMOS EN 3 NÚMEROS}\\[0.35cm]
+      \begin{tabular}{c}
+        {\sffamily\fontsize{26}{30}\selectfont\bfseries\color{PortNavy}1,000}\\[-0.1cm]{\sffamily\footnotesize\color{PortMuted}clientes analizados}
+      \end{tabular}\hspace{1.6cm}
+      \begin{tabular}{c}
+        {\sffamily\fontsize{26}{30}\selectfont\bfseries\color{PortFuga}52.6\%}\\[-0.1cm]{\sffamily\footnotesize\color{PortMuted}de fuga en el año}
+      \end{tabular}\hspace{1.6cm}
+      \begin{tabular}{c}
+        {\sffamily\fontsize{26}{30}\selectfont\bfseries\color{PortTeal}269 días}\\[-0.1cm]{\sffamily\footnotesize\color{PortMuted}mediana de fuga}
+      \end{tabular}\\[0.9cm]
+      {\sffamily\color{PortTeal}\rule{17.8cm}{1.6pt}}\\[0.35cm]
+      {\sffamily\small\color{PortNavy}\bfseries Decisión que este informe sostiene:}\\[-3mm]
+      {\sffamily\small\color{PortNavy}ciclo de recuperación de clientes durante los primeros 6 meses de inactividad y un rediseño del registro de datos.}
+    };
+    \node[anchor=south west] at ([xshift=1.6cm,yshift=1.2cm]current page.south west) {%
+      \sffamily\footnotesize\color{PortNavy}%
+      \begin{tabular}{@{}l@{}}\Autores\end{tabular}};
+    \node[anchor=south east] at ([xshift=-1.4cm,yshift=1.2cm]current page.south east) {\includegraphics[height=2.4cm]{escudo0.png}};
+  \end{tikzpicture}%
+}
+
+% ============================================================
+% Ajustes visuales generales
+% ============================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+% Hyperref lo administra Pandoc/R Markdown. Solo configuramos al inicio.
+\makeatletter
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{
+      colorlinks=true,
+      linkcolor=UNAMBlue,
+      urlcolor=UNAMBlue,
+      citecolor=UNAMBlue
+    }
+  }{}
+}
+\makeatother
+
+% Títulos
+\usepackage{titlesec}
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{UNAMBlue}}
+  {\thesection}{0.65em}{}
+  [\vspace{0.18em}\color{UNAMAccent}\titlerule]
+
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{UNAMText}}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\color{UNAMBlue}}
+  {\thesubsubsection}{0.55em}{}
+
+% Figuras
+\captionsetup{
+  font=small,
+  labelfont={bf,color=UNAMBlue},
+  textfont={color=UNAMMuted},
+  justification=centering,
+  skip=7pt
+}
+
+% ============================================================
+% Entornos de comunicación para el Rmd
+% ============================================================
+\newtcolorbox{queobservar}{%
+  enhanced,
+  breakable,
+  colback=UNAMLightBlue,
+  colframe=UNAMBlue,
+  boxrule=0pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,right=8pt,top=7pt,bottom=7pt,
+  before skip=8pt,after skip=10pt,
+  fonttitle=\sffamily\bfseries,
+  title=¿Qué debemos observar?%
+}
+
+\newtcolorbox{notatecnica}{%
+  enhanced,
+  breakable,
+  colback=UNAMLightGray,
+  colframe=UNAMMuted,
+  boxrule=0pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,right=8pt,top=7pt,bottom=7pt,
+  before skip=8pt,after skip=10pt,
+  fonttitle=\sffamily\bfseries,
+  title=Nota técnica%
+}
+
+\newtcolorbox{hallazgo}{%
+  enhanced,
+  breakable,
+  colback=UNAMLightAccent,
+  colframe=UNAMAccent,
+  boxrule=0pt,
+  leftrule=4pt,
+  arc=2pt,
+  left=8pt,right=8pt,top=8pt,bottom=8pt,
+  before skip=9pt,after skip=11pt,
+  fonttitle=\sffamily\bfseries,
+  title=Hallazgo principal%
+}
+
+
+\newtcolorbox{citadestacada}{%
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=UNAMBlue,
+  boxrule=0pt,
+  leftrule=2.4pt,
+  arc=0pt,
+  left=12pt,right=10pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=10pt,
+  fontupper=\itshape\color{UNAMText}
+}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{\titulo}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+\section{Introducción}\label{introducciuxf3n}
+
+Divvy opera la renta de bicicletas en línea y quiere saber qué
+modificación a su servicio mejoraría la rentabilidad. El análisis de la
+información recolectada en el último año (1,000 clientes)
+arroja un hallazgo incómodo pero accionable: \textbf{ningún rasgo observable del
+cliente anticipa su fuga}.
+
+La consecuencia directa para el negocio: esperar señales para retener no
+funciona con estos datos, así que la acción recomendada es un
+\textbf{ciclo de recuperación de clientes durante sus primeros 6 meses de inactividad},
+más un \textbf{rediseño del registro de datos de los clientes}
+para que el siguiente análisis sí pueda detectar segmentos de riesgo.
+
+\section{Planteamiento del problema y propuesta}\label{planteamiento-del-problema-y-propuesta}
+
+\textbf{Pregunta de negocio.} Divvy renta bicicletas a una base amplia de
+usuarios; el servicio incluye promociones, atención de soporte y comunicación
+por correo. La dirección pregunta qué modificación al servicio retiene más
+clientes: cada punto de retención preserva el ingreso que el cliente genera
+sin costo de adquisición.
+
+\textbf{Propuesta.} Responder con un
+\textbf{análisis de supervivencia}, que estudia
+\textbf{\emph{cuánto tarda en ocurrir un evento}}. Aquí el \emph{evento} es la \textbf{\emph{fuga}}
+(el cliente marcado como abandonado) y el \emph{tiempo} es la \textbf{\emph{inactividad}}:
+los días transcurridos desde su última compra. La elección no es decorativa:
+el registro disponible no fecha las bajas ni las compras, así que el único
+tiempo reconstruible es la inactividad (justificación completa en la sección
+de construcción del par de supervivencia). Esta técnica aporta dos
+herramientas útiles para decidir:
+
+\begin{itemize}
+\tightlist
+\item
+  Una \textbf{línea de tiempo del riesgo} (en qué días conviene actuar).
+\item
+  Una \textbf{comparación entre grupos} (¿retiene más quien responde promociones?).
+\end{itemize}
+
+Un cliente que no ha fugado al cierre del análisis
+simplemente aporta la información de que sobrevivió hasta su último registro
+(censura); no se le descarta.
+
+\textbf{Alcance y límites.} El análisis decide (1) en qué momento del año
+se concentra la fuga y (2) si algún segmento observable fuga más rápido que
+otro (¿a quién apuntar?), y evalúa (3) si promociones y soporte están
+asociados a la retención (¿qué modificar del servicio?). No decide: montos de
+incentivos, cadencia de contacto ni diseño de campañas --- esas decisiones
+requieren información que la base no registra (fecha de alta, compras
+fechadas, fecha de baja). Con las tres respuestas, la dirección puede fijar
+cuándo actuar, a quién apuntar y qué del servicio revisar primero.
+
+\section{La base y su limpieza}\label{la-base-y-su-limpieza}
+
+La base tiene 1,000 clientes y 15 variables
+(identificador, perfil demográfico y económico, comportamiento de compra y abandono).
+La Tabla \ref{tab:limpieza} documenta cada decisión de limpieza: la base llegó
+limpia --- sin duplicados, perdidos ni extremos (Figura \ref{fig:extremos}) --- y
+\textbf{no se eliminó ningún cliente}. Solo cuatro variables requieren construcción
+explícita, y son las que definen el análisis:
+
+\begingroup\fontsize{10}{12}\selectfont
+
+\begin{longtable}[t]{|m{1.8cm}|m{2.2cm}|p{9.4cm}|}
+\caption{\label{tab:limpieza}Decisiones de limpieza y construcción de variables (antes → después).}\\
+\hline
+\cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Paso}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Decisión}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Detalle}}}\\\endhead
+\hline
+\cellcolor[HTML]{F1FAEE}{Lectura} & \cellcolor[HTML]{F1FAEE}{CSV crudo → datos} & \cellcolor[HTML]{F1FAEE}{15 columnas tal como se reciben}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Duplicados} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 duplicados → sin acción}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Perdidos} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 perdidos → sin imputación}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Extremos} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 fuera de 1.5×IQR en las 10 numéricas → sin truncado}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Categóricas} & \cellcolor[HTML]{F1FAEE}{Recodificación} & \cellcolor[HTML]{F1FAEE}{Gender y Promotion\_Response a factor; Email\_Opt\_In y Target\_Churn de texto «True/False» a lógico}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Evento} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Target\_Churn → evento (1 fuga, 0 retención): 526 fugas (52.6\%)}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Tiempo} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Last\_Purchase\_Days\_Ago → días de inactividad (1–364)}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Satisfacción} & \cellcolor[HTML]{F1FAEE}{Agrupación} & \cellcolor[HTML]{F1FAEE}{Satisfaction\_Score 1–2 → «Baja» (394); 3–5 → «Alta» (606)}\\
+\hline
+\end{longtable}
+\endgroup{}
+
+La construcción del \textbf{par de supervivencia} define el análisis completo; la
+fijamos en tres piezas:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Evento de falla:} la fuga (\texttt{Target\_Churn}; 1 = el cliente abandonó,
+  0 = seguía activo). Un 0 no significa «el cliente no fugará»: significa que
+  \textbf{su evento no se observó} dentro de la ventana (indicador de censura).
+\item
+  \textbf{Tiempo de supervivencia:} días de inactividad
+  (\texttt{Last\_Purchase\_Days\_Ago}) al cierre, entre 1 y
+  364 días.
+\item
+  \textbf{Variables de segregación:} los rasgos observables del cliente (perfil
+  demográfico y económico, comportamiento, experiencia de servicio) contra los
+  que se contrastan las curvas; las comparaciones usan satisfacción y respuesta
+  a promociones.
+\end{itemize}
+
+El reloj es la inactividad porque la base no registra fecha de alta, compras
+fechadas ni fecha de baja: de cada cliente solo hay una fotografía al cierre
+del año. El tiempo se define entonces hacia atrás, desde la última compra
+hasta el cierre, con un origen común. Tres consecuencias declaradas:
+
+\begin{itemize}
+\tightlist
+\item
+  Medir hacia atrás \textbf{no estima la vida total del cliente}; estima la
+  distribución del tiempo de inactividad con que la tienda declara la fuga,
+  que es la que una acción de retención puede actuar.
+\item
+  La censura es \textbf{derecha de tipo I}: los clientes sin fuga aportan la
+  información de que seguían activos al cierre; su evento, si llega, queda más
+  allá de la ventana y se trata como «sin evento observado», no como «sin
+  riesgo».
+\item
+  Si la regla con que la tienda declara la fuga sigue otro reloj
+  (antigüedad, calendario), este registro no puede distinguirlo: las
+  conclusiones valen para el reloj de inactividad declarado.
+\end{itemize}
+
+\section{¿Quiénes son y cómo compran? (exploración)}\label{quiuxe9nes-son-y-cuxf3mo-compran-exploraciuxf3n}
+
+El perfil del cliente es amplio y balanceado. La Tabla
+\ref{tab:resumen-perfil} condensa las variables demográficas, económicas y
+de comportamiento: ingresos de 20 a
+200 miles de dólares, edades de
+18 a 69 años y una antigüedad
+que llega a 19 años; ni el gasto ni las compras ni
+las transacciones promedio muestran valores extremos
+(Figura \ref{fig:extremos}). En género el público se reparte en tres
+tercios (Figura \ref{fig:perfil}).
+
+\begingroup\fontsize{10}{12}\selectfont
+
+\begin{longtable}[t]{|c|c|c|c|c|}
+\caption{\label{tab:resumen-perfil}Resumen estadístico de las variables numéricas de la base (1,000 clientes).}\\
+\hline
+\cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Variable}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Media}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Mediana}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Minimo}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Maximo}}}\\\endhead
+\hline
+\cellcolor[HTML]{F1FAEE}{Edad (años)} & \cellcolor[HTML]{F1FAEE}{43.3} & \cellcolor[HTML]{F1FAEE}{43.0} & \cellcolor[HTML]{F1FAEE}{18} & \cellcolor[HTML]{F1FAEE}{69}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Ingreso anual (miles USD)} & \cellcolor[HTML]{F1FAEE}{112.0} & \cellcolor[HTML]{F1FAEE}{114.1} & \cellcolor[HTML]{F1FAEE}{20} & \cellcolor[HTML]{F1FAEE}{200}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Antigüedad (años)} & \cellcolor[HTML]{F1FAEE}{9.7} & \cellcolor[HTML]{F1FAEE}{9.0} & \cellcolor[HTML]{F1FAEE}{1} & \cellcolor[HTML]{F1FAEE}{19}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Compras al año} & \cellcolor[HTML]{F1FAEE}{49.5} & \cellcolor[HTML]{F1FAEE}{49.0} & \cellcolor[HTML]{F1FAEE}{1} & \cellcolor[HTML]{F1FAEE}{99}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Gasto total (USD)} & \cellcolor[HTML]{F1FAEE}{5,080.8} & \cellcolor[HTML]{F1FAEE}{4,986.2} & \cellcolor[HTML]{F1FAEE}{109} & \cellcolor[HTML]{F1FAEE}{10,000}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Transacción promedio (USD)} & \cellcolor[HTML]{F1FAEE}{266.9} & \cellcolor[HTML]{F1FAEE}{270.1} & \cellcolor[HTML]{F1FAEE}{10} & \cellcolor[HTML]{F1FAEE}{500}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Devoluciones al año} & \cellcolor[HTML]{F1FAEE}{4.6} & \cellcolor[HTML]{F1FAEE}{5.0} & \cellcolor[HTML]{F1FAEE}{0} & \cellcolor[HTML]{F1FAEE}{9}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Contactos a soporte} & \cellcolor[HTML]{F1FAEE}{1.9} & \cellcolor[HTML]{F1FAEE}{2.0} & \cellcolor[HTML]{F1FAEE}{0} & \cellcolor[HTML]{F1FAEE}{4}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Satisfacción (1-5)} & \cellcolor[HTML]{F1FAEE}{3.0} & \cellcolor[HTML]{F1FAEE}{3.0} & \cellcolor[HTML]{F1FAEE}{1} & \cellcolor[HTML]{F1FAEE}{5}\\
+\hline
+\end{longtable}
+\endgroup{}
+
+\begin{figure}
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/perfil-1} 
+
+}
+
+\caption{Perfil de los clientes: ninguna característica demográfica concentra a la base; el público es heterogéneo y balanceado.}\label{fig:perfil}
+\end{figure}
+
+\begin{figure}
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/extremos-1} 
+
+}
+
+\caption{Diagramas de caja con cada cliente como punto, coloreado por su estado (naranja = fugado, verde = activo): no hay valores extremos en ninguna variable.}\label{fig:extremos}
+\end{figure}
+
+Las variables numéricas prácticamente no se correlacionan entre sí
+(Figura \ref{fig:correlaciones}): no existe un ``cliente grande'' (mucho ingreso
+y mucho gasto, muchas compras) ni combinaciones de variables que agrupen a la
+base. Esta primera señal anticipa el hallazgo central del análisis de supervivencia.
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/correlaciones-1} 
+
+}
+
+\caption{Correlaciones entre variables numéricas: todas cercanas a cero; la base no tiene segmentos naturales.}\label{fig:correlaciones}
+\end{figure}
+
+\newpage
+
+\section{¿Qué distingue a quien fuga? (comparación inicial)}\label{quuxe9-distingue-a-quien-fuga-comparaciuxf3n-inicial}
+
+El contraste numérico no deja espacio a la duda. Las medias de cada variable
+casi se repiten entre estados (Tabla \ref{tab:medias-estado}): la edad
+promedio difiere en 0.3 años y el gasto total anual en
+3.3\%, sin ninguna variable con una diferencia
+operativa. Al cruzar las variables de experiencia
+del cliente con el abandono (Figura \ref{fig:churn-rel}: satisfacción,
+soporte y respuesta a promociones) no aparece ningún contraste: la
+distribución es la misma entre fugados y activos. La fracción de fuga oscila
+\textbf{sin tendencia entre 48.3\% y
+60.8\%} en todas las ventanas del año.
+
+\begingroup\fontsize{10}{12}\selectfont
+
+\begin{longtable}[t]{|c|c|c|c|}
+\caption{\label{tab:medias-estado}Medias por estado del cliente (fugado vs activo): las diferencias son mínimas en toda variable.}\\
+\hline
+\cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Variable}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Fugado}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Activo}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Diferencia}}}\\\endhead
+\hline
+\cellcolor[HTML]{F1FAEE}{Edad (años)} & \cellcolor[HTML]{F1FAEE}{43.1} & \cellcolor[HTML]{F1FAEE}{43.4} & \cellcolor[HTML]{F1FAEE}{-0.3}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Ingreso anual (miles USD)} & \cellcolor[HTML]{F1FAEE}{110.1} & \cellcolor[HTML]{F1FAEE}{114.0} & \cellcolor[HTML]{F1FAEE}{-3.8}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Antigüedad (años)} & \cellcolor[HTML]{F1FAEE}{9.6} & \cellcolor[HTML]{F1FAEE}{9.9} & \cellcolor[HTML]{F1FAEE}{-0.3}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Compras al año} & \cellcolor[HTML]{F1FAEE}{48.6} & \cellcolor[HTML]{F1FAEE}{50.4} & \cellcolor[HTML]{F1FAEE}{-1.9}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Gasto total (USD)} & \cellcolor[HTML]{F1FAEE}{5,158.6} & \cellcolor[HTML]{F1FAEE}{4,994.4} & \cellcolor[HTML]{F1FAEE}{164.2}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Transacción promedio (USD)} & \cellcolor[HTML]{F1FAEE}{263.5} & \cellcolor[HTML]{F1FAEE}{270.7} & \cellcolor[HTML]{F1FAEE}{-7.2}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Devoluciones al año} & \cellcolor[HTML]{F1FAEE}{4.6} & \cellcolor[HTML]{F1FAEE}{4.6} & \cellcolor[HTML]{F1FAEE}{0.0}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Contactos a soporte} & \cellcolor[HTML]{F1FAEE}{1.9} & \cellcolor[HTML]{F1FAEE}{1.9} & \cellcolor[HTML]{F1FAEE}{0.0}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Satisfacción (1-5)} & \cellcolor[HTML]{F1FAEE}{3.0} & \cellcolor[HTML]{F1FAEE}{2.9} & \cellcolor[HTML]{F1FAEE}{0.1}\\
+\hline
+\end{longtable}
+\endgroup{}
+
+\begin{figure}
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/churn-rel-1} 
+
+}
+
+\caption{Fuga frente a satisfacción, soporte y promociones: las distribuciones de fugados (naranja) y activos (verde) son indistinguibles en toda variable.}\label{fig:churn-rel}
+\end{figure}
+
+\section{¿Cuándo se van los clientes? (análisis de supervivencia)}\label{cuuxe1ndo-se-van-los-clientes-anuxe1lisis-de-supervivencia}
+
+La curva de Kaplan--Meier global (Figura \ref{fig:km-global}) responde la
+primera pregunta: la fuga \textbf{no se concentra en ningún periodo} del año:
+en promedio 1.45 clientes fugan por día. La señal está en el
+reloj, no en el calendario: la \textbf{probabilidad de fuga por día crece con los
+días de silencio del cliente}, de 0.15\% a
+1.43\% por día (Figura \ref{fig:km-hazard}).
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/km-hazard-1} 
+
+}
+
+\caption{Riesgo diario de fuga por tramo de inactividad: crece de 0.15\% a 1.43\% por día (9.7 veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil.}\label{fig:km-hazard}
+\end{figure}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/km-global-1} 
+
+}
+
+\caption{Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad); la mitad de la base habría fugado hacia el día 269. La acción de retención debe activarse antes del día 180.}\label{fig:km-global}
+\end{figure}
+
+La permanencia individual es del
+94.9\% al día 30, 85.9\% al día 90 y
+70.4\% al día 180 (desde la última compra del cliente); la mediana de ``sobrevivencia'' es de
+269 días,
+es decir, \textbf{la mitad de la base habría fugado hacia los
+9 meses de inactividad}.
+Parte de la aceleración final de la curva refleja el cierre de la
+ventana de observación y no un cambio de comportamiento.
+
+Las comparaciones por segmento (Figura \ref{fig:km-segmentos}) responden la
+segunda pregunta: no se distingue
+un segmento que fuga más rápido.
+
+\begin{itemize}
+\tightlist
+\item
+  Clientes con satisfacción baja (394) y alta (606)
+  no muestran diferencias de permanencia (log-rank p = 0.230)
+\item
+  Entre quienes respondieron,
+  ignoraron o cancelaron su suscripción a las promociones tampoco se detectan diferencias
+  (p = 0.509).
+\end{itemize}
+
+\begin{notatecnica}
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia); ningún p alcanza 0.05.
+\end{notatecnica}
+
+\begin{figure}
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/km-segmentos-1} 
+
+}
+
+\caption{Permanencia según satisfacción y respuesta a promociones: las curvas se traslapan (log-rank p=0.230 y p=0.509); ningún segmento retiene mejor que otro.}\label{fig:km-segmentos}
+\end{figure}
+
+Para ponderar todas las variables a la vez, el modelo de Cox estima cuánto
+multiplica cada característica el riesgo de fuga manteniendo el resto constante
+(Tabla \ref{tab:cox-tabla}). \textbf{Ninguna razón de riesgo (HR) se separa de 1.0 de
+forma apreciable}: el intervalo de cada variable contiene al 1.0, y la más
+cercana (gasto total, p = 0.054) no alcanza el umbral de 0.05.
+
+\newpage
+
+\begingroup\fontsize{10}{12}\selectfont
+
+\begin{longtable}[t]{|c|c|c|c|}
+\caption{\label{tab:cox-tabla}Modelo de Cox: razones de riesgo (HR) por variable. HR > 1 aumenta el riesgo de fuga; ningún intervalo excluye al 1.0 (el de Gasto lo roza por arriba, p = 0.054) → ningún efecto detectable.}\\
+\hline
+\cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Variable}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{HR}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{IC}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{p}}}\\\endhead
+\hline
+\cellcolor[HTML]{F1FAEE}{Edad} & \cellcolor[HTML]{F1FAEE}{1.000} & \cellcolor[HTML]{F1FAEE}{[0.9942, 1.0054]} & \cellcolor[HTML]{F1FAEE}{0.933}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Ingreso anual (miles USD)} & \cellcolor[HTML]{F1FAEE}{0.998} & \cellcolor[HTML]{F1FAEE}{[0.9969, 1.0001]} & \cellcolor[HTML]{F1FAEE}{0.064}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Gasto por cada 1,000 USD} & \cellcolor[HTML]{F1FAEE}{1.031} & \cellcolor[HTML]{F1FAEE}{[0.9995, 1.0639]} & \cellcolor[HTML]{F1FAEE}{0.054}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Antigüedad (años)} & \cellcolor[HTML]{F1FAEE}{0.992} & \cellcolor[HTML]{F1FAEE}{[0.9765, 1.0079]} & \cellcolor[HTML]{F1FAEE}{0.323}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Compras al año} & \cellcolor[HTML]{F1FAEE}{1.000} & \cellcolor[HTML]{F1FAEE}{[0.9966, 1.0026]} & \cellcolor[HTML]{F1FAEE}{0.795}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Transacción por cada 1,000 USD} & \cellcolor[HTML]{F1FAEE}{0.709} & \cellcolor[HTML]{F1FAEE}{[0.3941, 1.2758]} & \cellcolor[HTML]{F1FAEE}{0.251}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Devoluciones} & \cellcolor[HTML]{F1FAEE}{0.987} & \cellcolor[HTML]{F1FAEE}{[0.9580, 1.0169]} & \cellcolor[HTML]{F1FAEE}{0.389}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Contactos a soporte} & \cellcolor[HTML]{F1FAEE}{1.031} & \cellcolor[HTML]{F1FAEE}{[0.9697, 1.0956]} & \cellcolor[HTML]{F1FAEE}{0.332}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Satisfacción (1–5)} & \cellcolor[HTML]{F1FAEE}{1.000} & \cellcolor[HTML]{F1FAEE}{[0.9399, 1.0642]} & \cellcolor[HTML]{F1FAEE}{0.997}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Aceptó correos (sí vs no)} & \cellcolor[HTML]{F1FAEE}{0.932} & \cellcolor[HTML]{F1FAEE}{[0.7843, 1.1079]} & \cellcolor[HTML]{F1FAEE}{0.425}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Respondió promo (vs ignoró)} & \cellcolor[HTML]{F1FAEE}{1.045} & \cellcolor[HTML]{F1FAEE}{[0.8419, 1.2967]} & \cellcolor[HTML]{F1FAEE}{0.691}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Canceló promo (vs ignoró)} & \cellcolor[HTML]{F1FAEE}{0.938} & \cellcolor[HTML]{F1FAEE}{[0.7565, 1.1623]} & \cellcolor[HTML]{F1FAEE}{0.557}\\
+\hline
+\end{longtable}
+\endgroup{}
+
+\section{Qué implica esto para el negocio}\label{quuxe9-implica-esto-para-el-negocio}
+
+\textbf{1. El riesgo no distingue perfiles y crece con el silencio: actuar a todos,
+antes que tarde.} Con 52.6\% de fuga anual, sin
+segmentos distinguibles y con un riesgo diario que multiplica su nivel
+casi 10 veces entre el primer y el último tramo del año,
+un programa de retención dirigido a ``clientes en riesgo'' no tiene a dónde
+apuntar: ningún perfil previo anticipa la fuga. La única señal observable es
+el propio tiempo de inactividad, así que la acción no puede segmentarse por
+perfil y se apoya directamente en el reloj.
+
+\textbf{La modificación al servicio que este análisis sostiene} es un
+\textbf{\emph{ciclo de recuperación de clientes durante sus primeros 6
+meses de inactividad}}: contacto preventivo a toda la base antes del día
+180 desde su última compra (cuando la permanencia sigue en
+70.4\%) --- por ejemplo, incentivo de recompra y recordatorio de valor.\\
+La cadencia de repetición es una decisión de implementación que este
+análisis no puede fijar con estos datos.
+
+\textbf{2. Las promociones actuales no muestran efecto medible; no conviene
+escalarlas.} Fugas y permanencia se comportan igual entre quienes respondieron
+y quienes cancelaron su suscripción a la campaña.\\
+Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de mover la
+retención. Los contactos a soporte tampoco se asocian con la retención: HR de
+1.03 por contacto (p = 0.332).
+
+\textbf{3. Mejorar el registro de datos de los clientes es la modificación de mayor valor
+a largo plazo.} Este análisis se limita por cómo se capturó la información: no
+hay fecha de alta, ni historial de compras fechado, ni fecha de baja. Rediseñar la
+captura de datos (registrar fecha de alta, compras fechadas y fecha de baja, y
+añadir frecuencia de uso semanal, calificación por trayecto y estación, y reportes
+de fallas o incidentes) permitiría al equipo de análisis desarrollar modelos que
+expliquen el comportamiento de los usuarios, detecten perfiles de riesgo y midan
+el efecto de las campañas para actuar oportunamente.
+
+\enlargethispage{1.3cm}
+
+\begin{notatecnica}
+  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (1–364 días), evento = \texttt{Target\_Churn} (526 fugas en 1,000 clientes); censurados a la derecha sin fuga. Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = 0.77 (H0 de riesgos proporcionales: no se rechaza). La base muestra patrones compatibles con datos simulados, por lo que las conclusiones de negocio son provisionales.
+\end{notatecnica}
+
+\end{document}
