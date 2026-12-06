@@ -163,6 +163,12 @@ dias_max     <- max(datos$tiempo)
 ritmo_dia    <- num_eventos / dias_max   # fuga promedio por día de inactividad (clientes/día)
 n_baja       <- sum(datos$satisfaccion_grupo == "Baja")
 n_alta      <- sum(datos$satisfaccion_grupo == "Alta")
+
+# Diferencias de medias por estado (para el texto de la comparación inicial)
+dif_edad     <- mean(datos$Age[datos$evento == 1]) - mean(datos$Age[datos$evento == 0])
+dif_gasto_rel <- (mean(datos$Total_Spend[datos$evento == 1]) -
+                  mean(datos$Total_Spend[datos$evento == 0])) /
+                 mean(datos$Total_Spend[datos$evento == 0])
 n_duplicados <- sum(duplicated(datos))
 n_perdidos   <- sum(is.na(datos))
 
@@ -364,20 +370,41 @@ conclusiones valen para el reloj de inactividad declarado.
 
 # ¿Quiénes son y cómo compran? (exploración)
 
-El perfil del cliente es amplio y balanceado:
+El perfil del cliente es amplio y balanceado. La Tabla
+\@ref(tab:resumen-perfil) condensa las variables demográficas, económicas y
+de comportamiento: ingresos de `r num(ingreso_rango[1], 0)` a
+`r num(ingreso_rango[2], 0)` miles de dólares, edades de
+`r num(edad_rango[1], 0)` a `r num(edad_rango[2], 0)` años y una antigüedad
+que llega a `r num(antig_rango[2], 0)` años; ni el gasto ni las compras ni
+las transacciones promedio muestran valores extremos
+(Figura \@ref(fig:extremos)). En género el público se reparte en tres
+tercios (Figura \@ref(fig:perfil)).
 
-* Edades de `r num(edad_rango[1], 0)` a `r num(edad_rango[2], 0)` años.
-* Ingresos anuales de `r num(ingreso_rango[1], 0)` a `r num(ingreso_rango[2], 0)` (en miles de dólares).
-* Antigüedad de `r num(antig_rango[1], 0)` a `r num(antig_rango[2], 0)` años.
-* Género repartido en tres tercios (Figura \@ref(fig:perfil)).
-
-El comportamiento
-de compra es igualmente disperso y sin valores extremos:
-
-* De `r num(compras_rango[1], 0)` a `r num(compras_rango[2], 0)` compras al año.
-* Gasto total de `r num(gasto_rango[1], 0)` a `r num(gasto_rango[2], 0)` dólares.
-* Transacciones promedio de `r num(trans_rango[1], 0)` a `r num(trans_rango[2], 0)`
-dólares (Figura \@ref(fig:extremos)).
+```{r resumen-perfil}
+# Tabla resumen estadístico del perfil (media, mediana, mínimo y máximo) ======
+perfil_stats <- data.frame(
+  Variable = c("Edad (años)", "Ingreso anual (miles USD)", "Antigüedad (años)",
+               "Compras al año", "Gasto total (USD)", "Transacción promedio (USD)",
+               "Devoluciones al año", "Contactos a soporte", "Satisfacción (1-5)"),
+  Media = formatC(c(mean(datos$Age), mean(datos$Annual_Income), mean(datos$Years_as_Customer),
+                mean(datos$Num_of_Purchases), mean(datos$Total_Spend), mean(datos$Average_Transaction_Amount),
+                mean(datos$Num_of_Returns), mean(datos$Num_of_Support_Contacts), mean(datos$Satisfaction_Score)),
+                format = "f", digits = 1, big.mark = ","),
+  Mediana = formatC(c(median(datos$Age), median(datos$Annual_Income), median(datos$Years_as_Customer),
+                median(datos$Num_of_Purchases), median(datos$Total_Spend), median(datos$Average_Transaction_Amount),
+                median(datos$Num_of_Returns), median(datos$Num_of_Support_Contacts), median(datos$Satisfaction_Score)),
+                format = "f", digits = 1, big.mark = ","),
+  Minimo = formatC(c(min(datos$Age), min(datos$Annual_Income), min(datos$Years_as_Customer),
+               min(datos$Num_of_Purchases), min(datos$Total_Spend), min(datos$Average_Transaction_Amount),
+               min(datos$Num_of_Returns), min(datos$Num_of_Support_Contacts), min(datos$Satisfaction_Score)),
+               format = "f", digits = 0, big.mark = ","),
+  Maximo = formatC(c(max(datos$Age), max(datos$Annual_Income), max(datos$Years_as_Customer),
+               max(datos$Num_of_Purchases), max(datos$Total_Spend), max(datos$Average_Transaction_Amount),
+               max(datos$Num_of_Returns), max(datos$Num_of_Support_Contacts), max(datos$Satisfaction_Score)),
+               format = "f", digits = 0, big.mark = ",")
+)
+tabla(perfil_stats, caption = "Resumen estadístico de las variables numéricas de la base (1,000 clientes).")
+```
 
 ```{r perfil, fig.cap="Perfil de los clientes: ninguna característica demográfica concentra a la base; el público es heterogéneo y balanceado.", fig.width=6.4, fig.height=4.4}
 # Figura 1: perfil demográfico y económico (4 paneles) =================================================================
@@ -468,11 +495,35 @@ as.data.frame(as.table(correlacion)) %>%
 
 # ¿Qué distingue a quien fuga? (comparación inicial)
 
-Al cruzar las variables de experiencia del cliente con el abandono
-(Figura \@ref(fig:churn-rel): satisfacción, soporte y respuesta a promociones) no
-aparece ningún contraste: la distribución es la misma entre fugados y activos. La fracción de fuga oscila
+El contraste numérico no deja espacio a la duda. Las medias de cada variable
+casi se repiten entre estados (Tabla \@ref(tab:medias-estado)): la edad
+promedio difiere en `r num(abs(dif_edad), 1)` años y el gasto total anual en
+`r num(100 * abs(dif_gasto_rel))`%, sin ninguna variable con una diferencia
+operativa. Al cruzar las variables de experiencia
+del cliente con el abandono (Figura \@ref(fig:churn-rel): satisfacción,
+soporte y respuesta a promociones) no aparece ningún contraste: la
+distribución es la misma entre fugados y activos. La fracción de fuga oscila
 **sin tendencia entre `r num(100 * rango_pct[1])`% y
 `r num(100 * rango_pct[2])`%** en todas las ventanas del año.
+
+```{r medias-estado}
+# Tabla de medias por estado (fugado vs activo) =================================
+vars_estado <- c("Age", "Annual_Income", "Years_as_Customer", "Num_of_Purchases",
+                 "Total_Spend", "Average_Transaction_Amount", "Num_of_Returns",
+                 "Num_of_Support_Contacts", "Satisfaction_Score")
+nombres_estado <- c("Edad (años)", "Ingreso anual (miles USD)", "Antigüedad (años)",
+                    "Compras al año", "Gasto total (USD)", "Transacción promedio (USD)",
+                    "Devoluciones al año", "Contactos a soporte", "Satisfacción (1-5)")
+medias_fugado <- sapply(vars_estado, function(v) mean(datos[[v]][datos$evento == 1]), USE.NAMES = FALSE)
+medias_activo <- sapply(vars_estado, function(v) mean(datos[[v]][datos$evento == 0]), USE.NAMES = FALSE)
+medias_estado <- data.frame(
+  Variable = nombres_estado,
+  Fugado   = formatC(medias_fugado, format = "f", digits = 1, big.mark = ","),
+  Activo   = formatC(medias_activo, format = "f", digits = 1, big.mark = ","),
+  Diferencia = formatC(medias_fugado - medias_activo, format = "f", digits = 1, big.mark = ",")
+)
+tabla(medias_estado, caption = "Medias por estado del cliente (fugado vs activo): las diferencias son mínimas en toda variable.")
+```
 
 ```{r churn-rel, fig.cap="Fuga frente a satisfacción, soporte y promociones: las distribuciones de fugados (naranja) y activos (verde) son indistinguibles en toda variable.", fig.width=6.4, fig.height=3.2}
 # Figura 4: relación de cada variable con la fuga ======================================================================
