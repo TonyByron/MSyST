@@ -282,17 +282,21 @@ para que el siguiente análisis sí pueda detectar segmentos de riesgo.
 
 # Planteamiento del problema y propuesta
 
-Divvy renta bicicletas a una base amplia de usuarios; el
-servicio incluye promociones, atención a soporte y comunicación por correo.
-La dirección pregunta qué cambiar en el servicio para retener más clientes:
-cada punto de retención preserva el ingreso que el cliente genera sin costo de
-adquisición.
+**Pregunta de negocio.** Divvy renta bicicletas a una base amplia de
+usuarios; el servicio incluye promociones, atención de soporte y comunicación
+por correo. La dirección pregunta qué modificación al servicio retiene más
+clientes: cada punto de retención preserva el ingreso que el cliente genera
+sin costo de adquisición.
 
-Realizamos un **análisis de supervivencia**, que estudia
+**Propuesta.** Responder con un
+**análisis de supervivencia**, que estudia
 **_cuánto tarda en ocurrir un evento_**. Aquí el _evento_ es la **_fuga_**
 (el cliente marcado como abandonado) y el _tiempo_ es la **_inactividad_**:
-los días transcurridos desde su última compra.
-Esta técnica aporta dos herramientas útiles para decidir:
+los días transcurridos desde su última compra. La elección no es decorativa:
+el registro disponible no fecha las bajas ni las compras, así que el único
+tiempo reconstruible es la inactividad (justificación completa en la sección
+de construcción del par de supervivencia). Esta técnica aporta dos
+herramientas útiles para decidir:
 
 * Una **línea de tiempo del riesgo** (en qué días conviene actuar).
 * Una **comparación entre grupos** (¿retiene más quien responde promociones?).
@@ -301,11 +305,14 @@ Un cliente que no ha fugado al cierre del análisis
 simplemente aporta la información de que sobrevivió hasta su último registro
 (censura); no se le descarta.
 
-Las preguntas que organiza el análisis:
-
-1. ¿En qué momento del año se concentra la fuga? (momento del evento.)
-2. ¿Algún segmento de clientes fuga más rápido que otro? (¿a quién apuntar?)
-3. ¿Las promociones y el soporte están asociados con la retención? (¿qué modificar del servicio?)
+**Alcance y límites.** El análisis decide (1) en qué momento del año
+se concentra la fuga y (2) si algún segmento observable fuga más rápido que
+otro (¿a quién apuntar?), y evalúa (3) si promociones y soporte están
+asociados a la retención (¿qué modificar del servicio?). No decide: montos de
+incentivos, cadencia de contacto ni diseño de campañas — esas decisiones
+requieren información que la base no registra (fecha de alta, compras
+fechadas, fecha de baja). Con las tres respuestas, la dirección puede fijar
+cuándo actuar, a quién apuntar y qué del servicio revisar primero.
 
 # La base y su limpieza
 
