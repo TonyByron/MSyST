@@ -1,0 +1,641 @@
+---
+title: \titulo
+output:
+  bookdown::pdf_document2:
+    toc: false
+    number_sections: false
+    latex_engine: xelatex
+    keep_tex: true
+    includes:
+      in_header: plantilla/preambulo.tex
+documentclass: article
+classoption:
+  - 10pt
+  - titlepage
+geometry: "a4paper, includeheadfoot, margin=2.54cm"
+---
+
+```{r setup, include=FALSE}
+# Configuración inicial: entorno limpio, semilla global y opciones de knitr ============================================
+rm(list = ls(all.names = TRUE))
+gc()
+set.seed(123)
+
+knitr::opts_chunk$set(
+  eval       = TRUE,
+  echo       = FALSE,
+  message    = FALSE,
+  warning    = FALSE,
+  fig.align  = "center",
+  fig.width  = 6,
+  fig.height = 3
+)
+```
+
+```{r paquetes, include=FALSE}
+# Paquetes del reporte =================================================================================================
+library(tidyverse)   # manipulación de datos y gráficas (ggplot2, dplyr, readr)
+library(knitr)       # kbl() para tablas LaTeX
+library(kableExtra)  # estilo de tablas: encabezado con color, celdas alternadas
+library(patchwork)   # composición de gráficas en paneles
+library(survival)    # Surv(), survfit(), coxph(), cox.zph: análisis de supervivencia
+library(survminer)   # ggsurvplot(): curvas de Kaplan-Meier con tabla de riesgo
+library(scales)      # formato de números en ejes (label_comma, label_percent)
+```
+
+```{r helpers, include=FALSE}
+# Paleta del reporte, tema y formato común de tablas ===================================================================
+# Paleta retail en línea: semántica estable en todo el reporte.
+col_fuga        <- "#F77F00"  # naranja   = fuga (cliente que abandona)
+col_retencion   <- "#2A9D8F"  # verde     = retención (cliente activo)
+col_acento      <- "#F77F00"  # naranja   = acento para hallazgos destacados (mismo tono que la fuga)
+col_neutro      <- "#264653"  # azul      = variables descriptivas neutras
+col_encabezado  <- "#264653"  # encabezado de tablas
+col_zebra       <- "#F1FAEE"  # renglones alternados
+
+colores_churn <- c("Fugado"  = col_fuga,
+                   "Activo"  = col_retencion)
+
+colores_perfil <- c(col_neutro, col_acento, col_retencion, "#8338EC")
+
+# Paleta de segmentos de respuesta: sin naranja/verde de churn para no chocar con
+# la semántica fuga/retención de las figuras de fuga
+colores_segmentos <- c("#457B9D", "#E9C46A", "#7B6D8D")
+
+tema_reporte <- theme_minimal(base_size = 10) +
+  theme(plot.title    = element_text(face = "bold", size = 10),
+        plot.subtitle = element_text(size = 9),
+        legend.title  = element_blank())
+
+theme_set(tema_reporte)
+
+# Formato común de las tablas (kableExtra) — diseño de la compañera, restaurado:
+# marco vertical completo (column_spec con border_left/right en primera y última
+# columna, según las dos ramas originales), longtable, font_size 10 y los colores
+# como variables de la paleta (para que la elección siga centralizada). Extra:
+# parámetro `anchos` para columnas de ancho fijo (lo requiere la Tabla 1).
+tabla <- function(DataFrame, caption = NULL, anchos = NULL){
+
+  n <- ncol(DataFrame)
+
+  m <- nrow(DataFrame)
+
+  # La spec se construye sin barras: kableExtra triplica la spec de longtable
+  # cuando column_spec aplica bordes sobre anchos m{}/p{} (bug). El marco
+  # completo (borde izquierdo, separadores entre columnas, borde derecho) se
+  # inyecta abajo, directamente en la línea begin{longtable}.
+  a <- if (!is.null(anchos)) anchos else paste(rep("c", n), collapse = "")
+
+  k <- kbl(DataFrame,
+       booktabs = FALSE,
+       escape = FALSE,
+       format = "latex",
+       longtable = TRUE,
+       align = a,
+       caption = caption
+      ) %>%
+
+    kable_styling(latex_options = c("hold_position"),
+                  position = "center",
+                  font_size = 10
+                 ) %>%
+
+    row_spec(0,
+             background = col_encabezado,
+             color = "white",
+             bold = TRUE
+            ) %>%
+
+    row_spec(1:m, background = col_zebra)
+
+  # Marco completo + separadores de columna
+  espec <- if (!is.null(anchos)){
+    paste0("|", gsub("(?<=\\})\\s*(?=m|p)", "|", anchos, perl = TRUE), "|")
+  } else {
+    paste0("|", paste(rep("c", n), collapse = "|"), "|")
+  }
+
+  k <- gsub("\\\\begin\\{longtable\\}\\[t\\]\\{(?:[^{}]|\\{[^{}]*\\})*\\}",
+            paste0("\\\\begin\\{longtable\\}[t]\\{", espec, "\\}"),
+            k, perl = TRUE)
+
+  # Repetir el encabezado en cada página de la tabla partida (\endhead)
+  k <- gsub(paste0("(\\\\cellcolor\\[HTML\\]\\{", substring(col_encabezado, 2),
+                   "\\}[^\\n]*\\\\\\\\)\\n"),
+            "\\1\\\\endhead\n", k, perl = TRUE)
+
+  k
+}
+
+# Formato de números para el texto
+num <- function(x, digits = 1) formatC(x, format = "f", digits = digits, big.mark = ",")
+```
+
+```{r datos, include=FALSE}
+# Lectura única de la base (Data/ no se modifica) ======================================================================
+datos <- read.csv("Data/online_retail_customer_churn.csv")
+num_vars_crudas <- ncol(datos)   # variables del CSV original, antes de construir columnas derivadas
+```
+
+```{r preparacion, include=FALSE}
+# Todas las transformaciones y todos los números del reporte ===========================================================
+# Limpieza y construcción (antes -> después)
+datos$Email_Opt_In       <- as.logical(datos$Email_Opt_In)          # texto "True/False" -> lógico
+datos$Target_Churn       <- as.logical(datos$Target_Churn)          # texto "True/False" -> lógico
+datos$Gender             <- factor(datos$Gender)
+datos$Promotion_Response <- factor(datos$Promotion_Response,
+                                   levels = c("Ignored", "Responded", "Unsubscribed"),
+                                   labels = c("Ignoró promo", "Respondió", "Canceló suscripción"))
+datos$evento             <- ifelse(datos$Target_Churn, 1, 0)        # 1 = fuga, 0 = retención (censura)
+datos$tiempo             <- datos$Last_Purchase_Days_Ago            # días de inactividad
+datos$satisfaccion_grupo <- factor(ifelse(datos$Satisfaction_Score <= 2, "Baja", "Alta"),
+                                   levels = c("Baja", "Alta"))
+datos$Estado             <- factor(ifelse(datos$Target_Churn, "Fugado", "Activo"),
+                                   levels = c("Fugado", "Activo"))
+
+# Números de limpieza
+num_clientes <- nrow(datos)
+num_vars     <- num_vars_crudas
+num_eventos  <- sum(datos$evento)        # numero de salidas
+pct_churn    <- mean(datos$evento)       # promedio de salidas
+dias_min     <- min(datos$tiempo)
+dias_max     <- max(datos$tiempo)
+ritmo_dia    <- num_eventos / dias_max   # fuga promedio por día de inactividad (clientes/día)
+n_baja       <- sum(datos$satisfaccion_grupo == "Baja")
+n_alta      <- sum(datos$satisfaccion_grupo == "Alta")
+n_duplicados <- sum(duplicated(datos))
+n_perdidos   <- sum(is.na(datos))
+
+# Rangos del perfil para el texto (sin números a mano)
+edad_rango   <- range(datos$Age)
+ingreso_rango <- range(datos$Annual_Income)
+antig_rango  <- range(datos$Years_as_Customer)
+compras_rango <- range(datos$Num_of_Purchases)
+gasto_rango  <- range(datos$Total_Spend)
+trans_rango  <- range(datos$Average_Transaction_Amount)
+
+# Resumen de género (proporciones)
+props_genero <- prop.table(table(datos$Gender))
+outliers     <- sapply(select(datos, where(is.numeric), -Customer_ID, -evento, -tiempo), function(x){
+  q <- quantile(x, c(.25, .75)); sum(x < q[1] - 1.5 * (q[2] - q[1]) | x > q[2] + 1.5 * (q[2] - q[1]))
+})
+
+# Supervivencia: modelos y números
+km_global <- survfit(Surv(tiempo, evento) ~ 1, data = datos)
+km_sat    <- survfit(Surv(tiempo, evento) ~ satisfaccion_grupo, data = datos)
+km_prom   <- survfit(Surv(tiempo, evento) ~ Promotion_Response, data = datos)
+
+p30          <- summary(km_global, times = 30)$surv
+p90          <- summary(km_global, times = 90)$surv
+p180         <- summary(km_global, times = 180)$surv
+umbral_dias  <- 180
+mediana_dias <- summary(km_global)$table["median"]
+ic_mediana   <- summary(km_global)$table[c("0.95LCL", "0.95UCL")]
+p_lr_sat     <- survdiff(Surv(tiempo, evento) ~ satisfaccion_grupo, data = datos)$pvalue
+p_lr_prom    <- survdiff(Surv(tiempo, evento) ~ Promotion_Response, data = datos)$pvalue
+
+modelo_cox <- coxph(
+  Surv(tiempo, evento) ~
+    Age + Annual_Income + Total_Spend + Years_as_Customer +
+    Num_of_Purchases + Average_Transaction_Amount + Num_of_Returns +
+    Num_of_Support_Contacts + Satisfaction_Score +
+    Email_Opt_In + Promotion_Response,
+  data = datos
+)
+cf            <- summary(modelo_cox)$coefficients
+ci            <- exp(confint(modelo_cox))
+cox_min_p     <- min(cf[, 5])
+ph_global_p   <- cox.zph(modelo_cox)$table["GLOBAL", "p"]
+hr_prom_resp  <- exp(cf[grep("^Promotion_ResponseRespondió$", rownames(cf)), 1])
+ic_prom_resp  <- exp(confint(modelo_cox)[grep("^Promotion_ResponseRespondió$", rownames(cf)), ])
+hr_soporte    <- exp(cf["Num_of_Support_Contacts", 1])   # una unidad = un contacto a soporte
+p_soporte     <- cf["Num_of_Support_Contacts", 5]
+
+# HR re-escalados a unidades interpretables: gasto total y transacción promedio por cada 1,000 USD
+# (el efecto por 1 USD es invisible a 3 decimales; el escalar es exp(beta * 1000))
+# El ingreso ya viene en miles de USD y las demás variables conservan su escala (años, conteos, 1-5)
+escala <- c(1, 1, 1000, 1, 1, 1000, 1, 1, 1, 1, 1, 1)
+hr_tbl  <- exp(cf[, 1] * escala)
+ic_tbl  <- ci^escala
+nombres <- c("Edad", "Ingreso anual (miles USD)", "Gasto por cada 1,000 USD",
+             "Antigüedad (años)", "Compras al año", "Transacción por cada 1,000 USD",
+             "Devoluciones", "Contactos a soporte", "Satisfacción (1–5)",
+             "Aceptó correos (sí vs no)", "Respondió promo (vs ignoró)",
+             "Canceló promo (vs ignoró)")
+
+tabla_cox_fmt <- data.frame(
+  Variable = nombres,
+  HR       = formatC(hr_tbl, format = "f", digits = 3),
+  IC       = sprintf("[%.4f, %.4f]", ic_tbl[, 1], ic_tbl[, 2]),
+  p        = formatC(cf[, 5], format = "f", digits = 3)
+)
+rownames(tabla_cox_fmt) <- NULL
+
+# Proporción de fuga por ventana del año (para la afirmación "sin tendencia")
+# Cortes: 0, 90, 180, 270, 300, 330 y 364 días (los últimos estrechos para ver la cola)
+cortes_h   <- c(0, 90, 180, 270, 300, 330, 364)
+ventanas   <- cut(datos$tiempo, cortes_h,
+                  labels = c("0-90", "91-180", "181-270", "271-300", "301-330", "331-364"))
+pct_ventana <- tapply(datos$evento, ventanas, mean)
+rango_pct   <- range(pct_ventana)
+
+# Hazard por tramo: eventos del tramo / clientes en riesgo al inicio del tramo,
+# normalizado por la longitud del tramo (probabilidad de fuga por día)
+riesgo_ini    <- sapply(cortes_h[-length(cortes_h)], function(t) sum(datos$tiempo >= t))
+ev_tramo      <- sapply(seq_len(length(cortes_h) - 1), function(j)
+                  sum(datos$evento == 1 & datos$tiempo > cortes_h[j] & datos$tiempo <= cortes_h[j + 1]))
+hazard_tramos <- (ev_tramo / riesgo_ini) / (cortes_h[-1] - cortes_h[-length(cortes_h)])
+hazard_tbl    <- data.frame(Tramo = levels(ventanas), hazard_dia = hazard_tramos)
+hazard_min    <- min(hazard_tramos)
+hazard_max    <- max(hazard_tramos)
+crec_hazard   <- hazard_max / hazard_min
+
+# Etiquetas cortas para la matriz de correlaciones (Figura 3)
+nombres_cortos <- c(
+  Age = "Edad", Annual_Income = "Ingreso", Total_Spend = "Gasto",
+  Years_as_Customer = "Antigüedad", Num_of_Purchases = "Compras",
+  Average_Transaction_Amount = "Trans. prom.", Num_of_Returns = "Devoluciones",
+  Num_of_Support_Contacts = "Soporte", Satisfaction_Score = "Satisfacción",
+  Last_Purchase_Days_Ago = "Últ. compra", evento = "Fuga"
+)
+```
+
+# Introducción
+
+Divvy opera la renta de bicicletas en línea y quiere saber qué
+modificación a su servicio mejoraría la rentabilidad. El análisis de la
+información recolectada en el último año (`r num(num_clientes, 0)` clientes)
+arroja un hallazgo incómodo pero accionable: **ningún rasgo observable del
+cliente anticipa su fuga**.
+
+La consecuencia directa para el negocio: esperar señales para retener no
+funciona con estos datos, así que la acción recomendada es un
+**ciclo de recuperación de clientes durante sus primeros `r round(umbral_dias / 30.4)` meses de inactividad**,
+más un **rediseño del registro de datos de los clientes**
+para que el siguiente análisis sí pueda detectar segmentos de riesgo.
+
+# Planteamiento del problema y propuesta
+
+Divvy renta bicicletas a una base amplia de usuarios; el
+servicio incluye promociones, atención a soporte y comunicación por correo.
+La dirección pregunta qué cambiar en el servicio para retener más clientes:
+cada punto de retención preserva el ingreso que el cliente genera sin costo de
+adquisición.
+
+Realizamos un **análisis de supervivencia**, que estudia
+**_cuánto tarda en ocurrir un evento_**. Aquí el _evento_ es la **_fuga_**
+(el cliente marcado como abandonado) y el _tiempo_ es la **_inactividad_**:
+los días transcurridos desde su última compra.
+Esta técnica aporta dos herramientas útiles para decidir:
+
+* Una **línea de tiempo del riesgo** (en qué días conviene actuar).
+* Una **comparación entre grupos** (¿retiene más quien responde promociones?).
+
+Un cliente que no ha fugado al cierre del análisis
+simplemente aporta la información de que sobrevivió hasta su último registro
+(censura); no se le descarta.
+
+Las preguntas que organiza el análisis:
+
+1. ¿En qué momento del año se concentra la fuga? (momento del evento.)
+2. ¿Algún segmento de clientes fuga más rápido que otro? (¿a quién apuntar?)
+3. ¿Las promociones y el soporte están asociados con la retención? (¿qué modificar del servicio?)
+
+# La base y su limpieza
+
+La base tiene `r num(num_clientes, 0)` clientes y `r num_vars` variables
+(identificador, perfil demográfico y económico, comportamiento de compra y abandono).
+La Tabla \@ref(tab:limpieza) documenta cada decisión de limpieza: la base llegó
+limpia — sin duplicados, perdidos ni extremos (Figura \@ref(fig:extremos)) — y
+**no se eliminó ningún cliente**. Solo cuatro variables requieren construcción
+explícita, y son las que definen el análisis:
+
+```{r limpieza}
+# Tabla resumen de transformaciones (antes -> después) =================================================================
+transformaciones <- data.frame(
+  Paso     = c("Lectura", "Duplicados", "Perdidos", "Extremos",
+               "Categóricas", "Evento", "Tiempo", "Satisfacción"),
+  Decisión = c("CSV crudo → datos", "Verificación", "Verificación", "Verificación",
+               "Recodificación", "Construcción", "Construcción", "Agrupación"),
+  Detalle  = c(paste0(num(num_vars, 0), " columnas tal como se reciben"),
+               paste0(num(n_duplicados, 0), " duplicados → sin acción"),
+               paste0(num(n_perdidos, 0), " perdidos → sin imputación"),
+               paste0(num(sum(outliers), 0), " fuera de 1.5×IQR en las ", length(outliers), " numéricas → sin truncado"),
+               "Gender y Promotion\\_Response a factor; Email\\_Opt\\_In y Target\\_Churn de texto «True/False» a lógico",
+               sprintf("Target\\_Churn → evento (1 fuga, 0 retención): %s fugas (%s\\%%)",
+                       num(num_eventos, 0), num(100 * pct_churn)),
+               sprintf("Last\\_Purchase\\_Days\\_Ago → días de inactividad (%s–%s)",
+                       num(dias_min, 0), num(dias_max, 0)),
+               sprintf("Satisfaction\\_Score 1–2 → «Baja» (%s); 3–5 → «Alta» (%s)",
+                       num(n_baja, 0), num(n_alta, 0)))
+)
+tabla(transformaciones, caption = "Decisiones de limpieza y construcción de variables (antes → después).", anchos = "m{1.8cm}m{2.2cm}p{9.4cm}")
+```
+
+La construcción del **par de supervivencia** define el análisis completo; la
+fijamos en tres piezas:
+
+* **Evento de falla:** la fuga (`Target_Churn`; 1 = el cliente abandonó,
+0 = seguía activo). Un 0 no significa «el cliente no fugará»: significa que
+**su evento no se observó** dentro de la ventana (indicador de censura).
+* **Tiempo de supervivencia:** días de inactividad
+(`Last_Purchase_Days_Ago`) al cierre, entre `r num(dias_min, 0)` y
+`r num(dias_max, 0)` días.
+* **Variables de segregación:** los rasgos observables del cliente (perfil
+demográfico y económico, comportamiento, experiencia de servicio) contra los
+que se contrastan las curvas; las comparaciones usan satisfacción y respuesta
+a promociones.
+
+El reloj es la inactividad porque la base no registra fecha de alta, compras
+fechadas ni fecha de baja: de cada cliente solo hay una fotografía al cierre
+del año. El tiempo se define entonces hacia atrás, desde la última compra
+hasta el cierre, con un origen común. Tres consecuencias declaradas:
+
+* Medir hacia atrás **no estima la vida total del cliente**; estima la
+distribución del tiempo de inactividad con que la tienda declara la fuga,
+que es la que una acción de retención puede actuar.
+* La censura es **derecha de tipo I**: los clientes sin fuga aportan la
+información de que seguían activos al cierre; su evento, si llega, queda más
+allá de la ventana y se trata como «sin evento observado», no como «sin
+riesgo».
+* Si la regla con que la tienda declara la fuga sigue otro reloj
+(antigüedad, calendario), este registro no puede distinguirlo: las
+conclusiones valen para el reloj de inactividad declarado.
+
+# ¿Quiénes son y cómo compran? (exploración)
+
+El perfil del cliente es amplio y balanceado:
+
+* Edades de `r num(edad_rango[1], 0)` a `r num(edad_rango[2], 0)` años.
+* Ingresos anuales de `r num(ingreso_rango[1], 0)` a `r num(ingreso_rango[2], 0)` (en miles de dólares).
+* Antigüedad de `r num(antig_rango[1], 0)` a `r num(antig_rango[2], 0)` años.
+* Género repartido en tres tercios (Figura \@ref(fig:perfil)).
+
+El comportamiento
+de compra es igualmente disperso y sin valores extremos:
+
+* De `r num(compras_rango[1], 0)` a `r num(compras_rango[2], 0)` compras al año.
+* Gasto total de `r num(gasto_rango[1], 0)` a `r num(gasto_rango[2], 0)` dólares.
+* Transacciones promedio de `r num(trans_rango[1], 0)` a `r num(trans_rango[2], 0)`
+dólares (Figura \@ref(fig:extremos)).
+
+```{r perfil, fig.cap="Perfil de los clientes: ninguna característica demográfica concentra a la base; el público es heterogéneo y balanceado.", fig.width=6.4, fig.height=4.4}
+# Figura 1: perfil demográfico y económico (4 paneles) =================================================================
+p_edad <- ggplot(datos, aes(Age)) +
+  geom_histogram(bins = 20, fill = col_neutro, color = "white") +
+  labs(title = "Edad", x = "Años", y = "Clientes")
+
+p_ingreso <- ggplot(datos, aes(Annual_Income)) +
+  geom_histogram(bins = 25, fill = col_acento, color = "white") +
+  scale_x_continuous(labels = label_comma()) +
+  labs(title = "Ingreso anual", x = "Miles de USD", y = "Clientes")
+
+p_genero <- ggplot(datos, aes(Gender, fill = Gender)) +
+  geom_bar(color = "white") +
+  scale_fill_manual(values = colores_perfil) +
+  scale_x_discrete(labels = c("Female" = "Mujer", "Male" = "Hombre", "Other" = "Otro")) +
+  labs(title = "Género", x = NULL, y = "Clientes") +
+  theme(legend.position = "none")
+
+p_antiguedad <- ggplot(datos, aes(Years_as_Customer)) +
+  geom_histogram(bins = 19, fill = col_neutro, color = "white") +
+  labs(title = "Antigüedad", x = "Años como cliente", y = "Clientes")
+
+(p_edad + p_ingreso) / (p_genero + p_antiguedad) +
+  plot_annotation(theme = tema_reporte)
+```
+
+```{r extremos, fig.cap="Diagramas de caja con cada cliente como punto, coloreado por su estado (naranja = fugado, verde = activo): no hay valores extremos en ninguna variable.", fig.width=6.4, fig.height=3.8}
+# Figura 2: cajas de comportamiento (detección de extremos) ============================================================
+# Estilo A: caja neutra + cada cliente como punto coloreado por su estado
+p_caja_spend <- ggplot(datos, aes(Estado, Total_Spend)) +
+  geom_boxplot(outlier.shape = NA, fill = "white", color = col_neutro, width = 0.55) +
+  geom_jitter(aes(color = Estado), width = 0.14, size = 0.6, alpha = 0.85, shape = 16) +
+  scale_color_manual(values = colores_churn) +
+  scale_y_continuous(labels = label_comma()) +
+  labs(title = "Gasto total anual", y = "USD", x = NULL) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+
+p_caja_compras <- ggplot(datos, aes(Estado, Num_of_Purchases)) +
+  geom_boxplot(outlier.shape = NA, fill = "white", color = col_neutro, width = 0.55) +
+  geom_jitter(aes(color = Estado), width = 0.14, size = 0.6, alpha = 0.85, shape = 16) +
+  scale_color_manual(values = colores_churn) +
+  labs(title = "Compras al año", y = "Compras", x = NULL) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+
+p_caja_trans <- ggplot(datos, aes(Estado, Average_Transaction_Amount)) +
+  geom_boxplot(outlier.shape = NA, fill = "white", color = col_neutro, width = 0.55) +
+  geom_jitter(aes(color = Estado), width = 0.14, size = 0.6, alpha = 0.85, shape = 16) +
+  scale_color_manual(values = colores_churn) +
+  scale_y_continuous(labels = label_comma()) +
+  labs(title = "Transacción promedio", y = "USD", x = NULL) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+
+p_caja_dias <- ggplot(datos, aes(Estado, Last_Purchase_Days_Ago)) +
+  geom_boxplot(outlier.shape = NA, fill = "white", color = col_neutro, width = 0.55) +
+  geom_jitter(aes(color = Estado), width = 0.14, size = 0.6, alpha = 0.85, shape = 16) +
+  scale_color_manual(values = colores_churn) +
+  labs(title = "Días desde la última compra", y = "Días", x = NULL) +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+
+(p_caja_spend + p_caja_compras) / (p_caja_trans + p_caja_dias) +
+  plot_layout(guides = "collect") &
+  theme(legend.position = "top")
+```
+
+Las variables numéricas prácticamente no se correlacionan entre sí
+(Figura \@ref(fig:correlaciones)): no existe un "cliente grande" (mucho ingreso
+y mucho gasto, muchas compras) ni combinaciones de variables que agrupen a la
+base. Esta primera señal anticipa el hallazgo central del análisis de supervivencia.
+
+```{r correlaciones, fig.cap="Correlaciones entre variables numéricas: todas cercanas a cero; la base no tiene segmentos naturales.", fig.width=4.9, fig.height=3.6, fig.pos="H"}
+# Figura 3: mapa de calor de correlaciones =============================================================================
+correlacion <- cor(select(datos, where(is.numeric), -Customer_ID, -tiempo) %>%
+                     rename(Fuga = evento))
+dimnames(correlacion) <- lapply(dimnames(correlacion), function(x) ifelse(is.na(nombres_cortos[x]), x, nombres_cortos[x]))
+
+as.data.frame(as.table(correlacion)) %>%
+  ggplot(aes(Var1, Var2, fill = Freq)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient2(low = "#7B6D8D", mid = "white", high = "#E9C46A",
+                       limits = c(-1, 1), name = "r") +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+\newpage
+
+# ¿Qué distingue a quien fuga? (comparación inicial)
+
+Al cruzar las variables de experiencia del cliente con el abandono
+(Figura \@ref(fig:churn-rel): satisfacción, soporte y respuesta a promociones) no
+aparece ningún contraste: la distribución es la misma entre fugados y activos. La fracción de fuga oscila
+**sin tendencia entre `r num(100 * rango_pct[1])`% y
+`r num(100 * rango_pct[2])`%** en todas las ventanas del año.
+
+```{r churn-rel, fig.cap="Fuga frente a satisfacción, soporte y promociones: las distribuciones de fugados (naranja) y activos (verde) son indistinguibles en toda variable.", fig.width=6.4, fig.height=3.2}
+# Figura 4: relación de cada variable con la fuga ======================================================================
+p_sat <- ggplot(datos, aes(Estado, Satisfaction_Score, fill = Estado)) +
+  geom_boxplot() +
+  scale_fill_manual(values = colores_churn) +
+  labs(title = "Satisfacción", x = NULL, y = "Escala 1-5") +
+  theme(legend.position = "none")
+
+p_sop <- ggplot(datos, aes(Estado, Num_of_Support_Contacts, fill = Estado)) +
+  geom_boxplot() +
+  scale_fill_manual(values = colores_churn) +
+  labs(title = "Contactos a soporte", x = NULL, y = "Contactos al año") +
+  theme(legend.position = "none")
+
+p_prom <- ggplot(datos, aes(Promotion_Response, fill = Estado)) +
+  geom_bar(position = "fill", color = "white") +
+  scale_fill_manual(values = colores_churn) +
+  scale_y_continuous(labels = label_percent()) +
+  scale_x_discrete(labels = c("Ignoró\npromo", "Respondió", "Canceló\nsuscripción")) +
+  labs(title = "Respuesta a promociones", x = NULL, y = "Proporción") +
+  theme(legend.position = "top")
+
+p_sat + p_sop + p_prom + plot_layout(nrow = 1, widths = c(1, 1, 1.3)) +
+  plot_annotation(theme = tema_reporte)
+```
+
+# ¿Cuándo se van los clientes? (análisis de supervivencia)
+
+La curva de Kaplan–Meier global (Figura \@ref(fig:km-global)) responde la
+primera pregunta: la fuga **no se concentra en ningún periodo** del año:
+en promedio `r num(ritmo_dia, 2)` clientes fugan por día. La señal está en el
+reloj, no en el calendario: la **probabilidad de fuga por día crece con los
+días de silencio del cliente**, de `r num(100 * hazard_min, 2)`% a
+`r num(100 * hazard_max, 2)`% por día (Figura \@ref(fig:km-hazard)).
+
+```{r km-hazard, fig.cap=paste0("Riesgo diario de fuga por tramo de inactividad: crece de ", num(100 * hazard_min, 2), "% a ", num(100 * hazard_max, 2), "% por día (", num(crec_hazard, 1), " veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil."), fig.width=6.2, fig.height=2.2, fig.pos="H"}
+# Figura: hazard por tramos de inactividad =============================================================
+ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
+  geom_col(fill = col_acento, color = "white") +
+  geom_text(aes(label = sprintf("%.2f%%", 100 * hazard_dia)),
+            vjust = -0.4, size = 2.8) +
+  scale_y_continuous(labels = label_number(suffix = "%")) +
+  labs(title = "Probabilidad de fuga por día según inactividad",
+       x = "Días desde la última compra",
+       y = "Fuga por día")
+```
+
+```{r km-global, fig.cap=paste0("Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad); la mitad de la base habría fugado hacia el día ", num(mediana_dias, 0), ". La acción de retención debe activarse antes del día ", num(umbral_dias, 0), "."), fig.width=5.7, fig.height=2.2, fig.pos="H"}
+# Figura 5: curva global con tabla de riesgo ===========================================================================
+km_fig <- ggsurvplot(km_global,
+           conf.int   = TRUE,
+           risk.table = TRUE,
+           palette    = col_retencion,
+           xlab       = "Días desde la última compra",
+           ylab       = "Permanencia",
+           legend     = "none",
+           legend.title = "",
+           risk.table.title = "Clientes en riesgo",
+           risk.table.y.text = FALSE,
+           tables.y.text = FALSE,
+           surv.median.line = "none",
+           ggtheme      = tema_reporte,
+           tables.theme = tema_reporte + theme(plot.title = element_text(face = "bold", size = 9)))
+km_fig$table <- km_fig$table + ylab(NULL) + xlab(NULL) +  # sin ejes repetidos: el eje x ya está en el panel superior
+  theme(axis.text.y.left = element_blank(), axis.title.y = element_blank(),
+        axis.text.x = element_blank(), axis.ticks.x = element_blank())
+km_fig
+```
+
+La permanencia individual es del
+`r num(100 * p30)`% al día `r round(umbral_dias / 6)`, `r num(100 * p90)`% al día 90 y
+`r num(100 * p180)`% al día `r umbral_dias` (desde la última compra del cliente); la mediana de "sobrevivencia" es de
+`r num(mediana_dias, 0)` días,
+es decir, **la mitad de la base habría fugado hacia los
+`r round(mediana_dias / 30.4)` meses de inactividad**.
+Parte de la aceleración final de la curva refleja el cierre de la
+ventana de observación y no un cambio de comportamiento.
+
+Las comparaciones por segmento (Figura \@ref(fig:km-segmentos)) responden la
+segunda pregunta: no se distingue
+un segmento que fuga más rápido. 
+
+* Clientes con satisfacción baja (`r num(n_baja, 0)`) y alta (`r num(n_alta, 0)`)
+no muestran diferencias de permanencia (log-rank p = `r num(p_lr_sat, 3)`)
+* Entre quienes respondieron,
+ignoraron o cancelaron su suscripción a las promociones tampoco se detectan diferencias
+(p = `r num(p_lr_prom, 3)`).
+
+\begin{notatecnica}
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia); ningún p alcanza 0.05.
+\end{notatecnica}
+
+```{r km-segmentos, fig.cap=paste0("Permanencia según satisfacción y respuesta a promociones: las curvas se traslapan (log-rank p=", num(p_lr_sat, 3), " y p=", num(p_lr_prom, 3), "); ningún segmento retiene mejor que otro."), fig.width=6.4, fig.height=3.2}
+# Figura 6: Kaplan–Meier por segmentos =================================================================================
+g_sat <- ggsurvplot(km_sat, data = datos,
+                    palette = c(col_neutro, col_acento),
+                    xlab = "Días", ylab = "Permanencia",
+                    legend.labs = c("Satisfacción baja", "Satisfacción alta"),
+                    ggtheme = tema_reporte)$plot +
+  theme(legend.position = "bottom")
+
+g_prom <- ggsurvplot(km_prom, data = datos,
+                     palette = colores_segmentos,
+                     xlab = "Días", ylab = NULL,
+                     legend.labs = c("Ignoró promo", "Respondió", "Canceló\nsuscripción"),
+                     ggtheme = tema_reporte)$plot +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7.5, lineheight = 0.9))
+
+g_sat + g_prom
+```
+
+Para ponderar todas las variables a la vez, el modelo de Cox estima cuánto
+multiplica cada característica el riesgo de fuga manteniendo el resto constante
+(Tabla \@ref(tab:cox-tabla)). **Ninguna razón de riesgo (HR) se separa de 1.0 de
+forma apreciable**: el intervalo de cada variable contiene al 1.0, y la más
+cercana (gasto total, p = `r num(cox_min_p, 3)`) no alcanza el umbral de 0.05.
+
+\newpage
+
+```{r cox-tabla}
+# Tabla del modelo de Cox (HR legibles) ================================================================================
+tabla(tabla_cox_fmt,
+      caption = paste0("Modelo de Cox: razones de riesgo (HR) por variable. HR > 1 aumenta el riesgo de fuga; ningún intervalo excluye al 1.0 (el de Gasto lo roza por arriba, p = ", num(cox_min_p, 3), ") → ningún efecto detectable."))
+```
+
+# Qué implica esto para el negocio
+
+**1. El riesgo no distingue perfiles y crece con el silencio: actuar a todos,
+antes que tarde.** Con `r num(100 * pct_churn)`% de fuga anual, sin
+segmentos distinguibles y con un riesgo diario que multiplica su nivel
+casi `r num(crec_hazard, 0)` veces entre el primer y el último tramo del año,
+un programa de retención dirigido a "clientes en riesgo" no tiene a dónde
+apuntar: ningún perfil previo anticipa la fuga. La única señal observable es
+el propio tiempo de inactividad, así que la acción no puede segmentarse por
+perfil y se apoya directamente en el reloj.
+
+**La modificación al servicio que este análisis sostiene** es un
+**_ciclo de recuperación de clientes durante sus primeros `r round(umbral_dias / 30.4)`
+meses de inactividad_**: contacto preventivo a toda la base antes del día
+`r umbral_dias` desde su última compra (cuando la permanencia sigue en
+`r num(100 * p180)`%) — por ejemplo, incentivo de recompra y recordatorio de valor.  
+La cadencia de repetición es una decisión de implementación que este
+análisis no puede fijar con estos datos.
+
+**2. Las promociones actuales no muestran efecto medible; no conviene
+escalarlas.** Fugas y permanencia se comportan igual entre quienes respondieron
+y quienes cancelaron su suscripción a la campaña.  
+Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de mover la
+retención. Los contactos a soporte tampoco se asocian con la retención: HR de
+`r num(hr_soporte, 2)` por contacto (p = `r num(p_soporte, 3)`).
+
+**3. Mejorar el registro de datos de los clientes es la modificación de mayor valor
+a largo plazo.** Este análisis se limita por cómo se capturó la información: no
+hay fecha de alta, ni historial de compras fechado, ni fecha de baja. Rediseñar la
+captura de datos (registrar fecha de alta, compras fechadas y fecha de baja, y
+añadir frecuencia de uso semanal, calificación por trayecto y estación, y reportes
+de fallas o incidentes) permitiría al equipo de análisis desarrollar modelos que
+expliquen el comportamiento de los usuarios, detecten perfiles de riesgo y midan
+el efecto de las campañas para actuar oportunamente.
+
+\enlargethispage{1.3cm}
+
+\begin{notatecnica}
+  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (`r num(dias_min, 0)`–`r num(dias_max, 0)` días), evento = \texttt{Target\_Churn} (`r num(num_eventos, 0)` fugas en `r num(num_clientes, 0)` clientes); censurados a la derecha sin fuga. Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = `r num(ph_global_p, 2)` (H0 de riesgos proporcionales: no se rechaza). La base muestra patrones compatibles con datos simulados, por lo que las conclusiones de negocio son provisionales.
+\end{notatecnica}
