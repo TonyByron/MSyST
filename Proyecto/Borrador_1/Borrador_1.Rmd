@@ -715,6 +715,8 @@ del cliente mueva la fuga;
 la más cercana a ser significativa (gasto total: HR de 1.031 por cada 1,000 USD) tiene
 p = `r num(cox_min_p, 3)` y no alcanza el umbral de 0.05.
 
+\newpage
+
 ```{r cox-tabla}
 # Tabla del modelo de Cox (HR legibles) ================================================================================
 tabla(tabla_cox_fmt,
@@ -723,19 +725,20 @@ tabla(tabla_cox_fmt,
 
 # Qué implica esto para el negocio
 
-**1. El riesgo no distingue perfiles y crece con el silencio: actuar a todos,
-antes que tarde.** Con `r num(100 * pct_churn)`% de fuga anual, sin
+**1. El riesgo no distingue perfiles y crece con la inactividad:
+retención para toda la base, activada por inactividad.**
+Con `r num(100 * pct_churn)`% de fuga anual, sin
 segmentos distinguibles y con un riesgo diario que multiplica su nivel
 casi `r num(crec_hazard, 0)` veces entre el primer y el último tramo del año,
 un programa de retención dirigido a "clientes en riesgo" no tiene a dónde
 apuntar: ningún perfil previo anticipa la fuga. La única señal observable es
 el propio tiempo de inactividad, así que la acción no puede segmentarse por
 perfil y se programa por días de inactividad: contactar a cada cliente cuando
-su tiempo desde la última compra alcance el umbral.
+su tiempo desde la última compra alcance cierto umbral.
 
 **La modificación al servicio que este análisis sostiene** es un
 **_ciclo de recuperación de clientes durante sus primeros `r round(umbral_dias / 30.4)`
-meses de inactividad_**: contacto preventivo a toda la base antes del día
+meses de inactividad_**: contacto preventivo a todo cliente antes del día
 `r umbral_dias` desde su última compra (cuando la permanencia sigue en
 `r num(100 * p180)`%) — por ejemplo, incentivo de recompra y recordatorio de valor.  
 La cadencia de repetición es una decisión de implementación que este
@@ -743,10 +746,9 @@ análisis no puede fijar con estos datos.
 
 **2. Las promociones actuales no muestran efecto medible; no conviene
 escalarlas.** Fugas y permanencia se comportan igual entre quienes respondieron
-y quienes cancelaron su suscripción a la campaña.  
-Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de mover la
-retención. Los contactos a soporte tampoco se asocian con la retención: HR de
-`r num(hr_soporte, 2)` por contacto (p = `r num(p_soporte, 3)`).
+y quienes cancelaron su suscripción tras campaña.  
+Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de aumentar la
+retención. Los contactos a soporte tampoco se asocian con la retención.
 
 **3. Mejorar el registro de datos de los clientes es la modificación de mayor valor
 a largo plazo.** Este análisis se limita por cómo se capturó la información: no
@@ -760,5 +762,10 @@ el efecto de las campañas para actuar oportunamente.
 \enlargethispage{1.3cm}
 
 \begin{notatecnica}
-  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (`r num(dias_min, 0)`–`r num(dias_max, 0)` días), evento = \texttt{Target\_Churn} (`r num(num_eventos, 0)` fugas en `r num(num_clientes, 0)` clientes); censurados a la derecha sin fuga. Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = `r num(ph_global_p, 2)` (H0 de riesgos proporcionales: no se rechaza). La base muestra patrones compatibles con datos simulados, por lo que las conclusiones de negocio son provisionales.
+  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (`r num(dias_min, 0)`–`r num(dias_max, 0)` días),\\
+  evento = \texttt{Target\_Churn} (`r num(num_eventos, 0)` fugas en `r num(num_clientes, 0)` clientes)
+  
+  censurados a la derecha sin fuga.
+  
+  Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = `r num(ph_global_p, 2)` (H0 de riesgos proporcionales: no se rechaza).
 \end{notatecnica}
