@@ -319,36 +319,63 @@ por correo. La dirección pregunta qué modificación al servicio retiene más
 clientes: cada punto de retención preserva el ingreso que el cliente genera
 sin costo de adquisición.
 
-\textbf{Propuesta.} Responder con un
-\textbf{análisis de supervivencia}, que estudia
-\textbf{\emph{cuánto tarda en ocurrir un evento}}. Aquí el \emph{evento} es la \textbf{\emph{fuga}}
-(el cliente marcado como abandonado) y el \emph{tiempo} es la \textbf{\emph{inactividad}}:
-los días transcurridos desde su última compra. La elección no es decorativa:
-el registro disponible no fecha las bajas ni las compras, así que el único
-tiempo reconstruible es la inactividad (justificación completa en la sección
-de construcción del par de supervivencia). Esta técnica aporta dos
-herramientas útiles para decidir:
+\textbf{Propuesta.} Responder a esta pregunta mediante un \textbf{análisis de supervivencia},
+una técnica estadística que estudia
+\textbf{\emph{cuánto tiempo transcurre hasta que ocurre un evento}}
+(es decir, el suceso de interés que el modelo observa para medir su tiempo de ocurrencia).
+En este contexto, el \emph{evento} es la \textbf{\emph{fuga}}
+(el fenómeno de negocio que se analiza, definido como un cliente marcado como \textbf{abandonado})
+y el \emph{tiempo} corresponde a la \textbf{\emph{inactividad}},
+(medida como los días transcurridos desde la \textbf{última compra}).
+Esta elección responde a una \emph{limitación de los datos}:
+como el registro disponible no consigna las \emph{fechas exactas} de \emph{bajas} ni de \emph{compras},
+la \textbf{\emph{inactividad}} es la única variable temporal que puede \emph{reconstruirse con fiabilidad}
+(el sustento detallado se presenta en la sección de \textbf{\emph{construcción del par de supervivencia}}).
+Para apoyar la toma de decisiones, esta metodología aporta dos herramientas principales:
 
 \begin{itemize}
 \tightlist
 \item
-  Una \textbf{línea de tiempo del riesgo} (en qué días conviene actuar).
+  \textbf{Evolución del riesgo en el tiempo}: permite identificar en qué etapas o días
+  resulta más oportuno intervenir para frenar el abandono.
 \item
-  Una \textbf{comparación entre grupos} (¿retiene más quien responde promociones?).
+  \textbf{Comparativa entre perfiles}: evalúa si la retención es superior entre
+  distintos perfiles de clientes.
 \end{itemize}
 
 Un cliente que no ha fugado al cierre del análisis
 simplemente aporta la información de que sobrevivió hasta su último registro
 (censura); no se le descarta.
 
-\textbf{Alcance y límites.} El análisis decide (1) en qué momento del año
-se concentra la fuga y (2) si algún segmento observable fuga más rápido que
-otro (¿a quién apuntar?), y evalúa (3) si promociones y soporte están
-asociados a la retención (¿qué modificar del servicio?). No decide: montos de
-incentivos, cadencia de contacto ni diseño de campañas --- esas decisiones
-requieren información que la base no registra (fecha de alta, compras
-fechadas, fecha de baja). Con las tres respuestas, la dirección puede fijar
+\textbf{Alcance y límites.} El análisis decide
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  ¿Qué periodo concentra mayor fuga?
+\item
+  A qué grado de inactividad se concentra la fuga.
+\item
+  Evalúa si promociones y soporte están asociados a la retención (¿qué modificar del servicio?).
+\item
+  Si algún segmento observable fuga más rápido que otro (¿a quién apuntar?).
+\end{enumerate}
+
+No decide:
+
+\begin{itemize}
+\tightlist
+\item
+  Montos de incentivos.
+\item
+  Cadencia de contacto ni diseño de campañas.
+\end{itemize}
+
+Con las tres respuestas, la dirección puede fijar
 cuándo actuar, a quién apuntar y qué del servicio revisar primero.
+
+\newpage
 
 \section{La base y su limpieza}\label{la-base-y-su-limpieza}
 
@@ -372,15 +399,15 @@ explícita, y son las que definen el análisis:
 \hline
 \cellcolor[HTML]{F1FAEE}{Perdidos} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 perdidos → sin imputación}\\
 \hline
-\cellcolor[HTML]{F1FAEE}{Extremos} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 fuera de 1.5×IQR en las 10 numéricas → sin truncado}\\
+\cellcolor[HTML]{F1FAEE}{Extremos} & \cellcolor[HTML]{F1FAEE}{Verificación} & \cellcolor[HTML]{F1FAEE}{0 fuera de rango en las 10 variables numéricas → sin truncado}\\
 \hline
-\cellcolor[HTML]{F1FAEE}{Categóricas} & \cellcolor[HTML]{F1FAEE}{Recodificación} & \cellcolor[HTML]{F1FAEE}{Gender y Promotion\_Response a factor; Email\_Opt\_In y Target\_Churn de texto «True/False» a lógico}\\
-\hline
-\cellcolor[HTML]{F1FAEE}{Evento} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Target\_Churn → evento (1 fuga, 0 retención): 526 fugas (52.6\%)}\\
+\cellcolor[HTML]{F1FAEE}{Evento} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Target\_Churn → evento (1 fuga, 0 retención)}\\
 \hline
 \cellcolor[HTML]{F1FAEE}{Tiempo} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Last\_Purchase\_Days\_Ago → días de inactividad (1–364)}\\
 \hline
 \cellcolor[HTML]{F1FAEE}{Satisfacción} & \cellcolor[HTML]{F1FAEE}{Agrupación} & \cellcolor[HTML]{F1FAEE}{Satisfaction\_Score 1–2 → «Baja» (394); 3–5 → «Alta» (606)}\\
+\hline
+\cellcolor[HTML]{F1FAEE}{Estado} & \cellcolor[HTML]{F1FAEE}{Construcción} & \cellcolor[HTML]{F1FAEE}{Target\_Churn → Fugado/Activo (para figuras y tablas por estado)}\\
 \hline
 \end{longtable}
 \endgroup{}
@@ -391,22 +418,24 @@ fijamos en tres piezas:
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Evento de falla:} la fuga (\texttt{Target\_Churn}; 1 = el cliente abandonó,
-  0 = seguía activo). Un 0 no significa «el cliente no fugará»: significa que
-  \textbf{su evento no se observó} dentro de la ventana (indicador de censura).
+  \textbf{Evento de falla:} la fuga (\texttt{Target\_Churn}).
+  Un 0 (cliente que no ha fugado) al cierre del análisis
+  simplemente aporta la información de que sobrevivió al final de la ventana.
 \item
   \textbf{Tiempo de supervivencia:} días de inactividad
   (\texttt{Last\_Purchase\_Days\_Ago}) al cierre, entre 1 y
   364 días.
 \item
-  \textbf{Variables de segregación:} los rasgos observables del cliente (perfil
+  \textbf{Variables de agrupación:} los rasgos observables del cliente (perfil
   demográfico y económico, comportamiento, experiencia de servicio) contra los
   que se contrastan las curvas; las comparaciones usan satisfacción y respuesta
   a promociones.
 \end{itemize}
 
-El reloj es la inactividad porque la base no registra fecha de alta, compras
-fechadas ni fecha de baja: de cada cliente solo hay una fotografía al cierre
+El tiempo del análisis se mide en días de inactividad
+(tiempo transcurrido entre la última compra y el cierre)
+porque la base no registra fecha de alta ni fecha de baja y las compras
+no están fechadas; de cada cliente solo hay un registro al cierre
 del año. El tiempo se define entonces hacia atrás, desde la última compra
 hasta el cierre, con un origen común. Tres consecuencias declaradas:
 
@@ -418,26 +447,23 @@ hasta el cierre, con un origen común. Tres consecuencias declaradas:
   que es la que una acción de retención puede actuar.
 \item
   La censura es \textbf{derecha de tipo I}: los clientes sin fuga aportan la
-  información de que seguían activos al cierre; su evento, si llega, queda más
-  allá de la ventana y se trata como «sin evento observado», no como «sin
-  riesgo».
+  información de que seguían activos al cierre.
 \item
-  Si la regla con que la tienda declara la fuga sigue otro reloj
+  Si la regla con que la tienda declara la fuga se basa en otra forma de registro
   (antigüedad, calendario), este registro no puede distinguirlo: las
-  conclusiones valen para el reloj de inactividad declarado.
+  conclusiones valen para los días de inactividad.
 \end{itemize}
+
+\newpage
 
 \section{¿Quiénes son y cómo compran? (exploración)}\label{quiuxe9nes-son-y-cuxf3mo-compran-exploraciuxf3n}
 
 El perfil del cliente es amplio y balanceado. La Tabla
 \ref{tab:resumen-perfil} condensa las variables demográficas, económicas y
-de comportamiento: ingresos de 20 a
-200 miles de dólares, edades de
-18 a 69 años y una antigüedad
-que llega a 19 años; ni el gasto ni las compras ni
-las transacciones promedio muestran valores extremos
-(Figura \ref{fig:extremos}). En género el público se reparte en tres
-tercios (Figura \ref{fig:perfil}).
+de comportamiento; ninguna de las variables numéricas muestra valores extremos
+(Figura \ref{fig:extremos}). En género el público se reparte en tres bloques
+casi iguales (34\% mujeres, 33\% hombres,
+32\% otro; Figura \ref{fig:perfil}).
 
 \begingroup\fontsize{10}{12}\selectfont
 
@@ -511,8 +537,8 @@ operativa. Al cruzar las variables de experiencia
 del cliente con el abandono (Figura \ref{fig:churn-rel}: satisfacción,
 soporte y respuesta a promociones) no aparece ningún contraste: la
 distribución es la misma entre fugados y activos. La fracción de fuga oscila
-\textbf{sin tendencia entre 48.3\% y
-60.8\%} en todas las ventanas del año.
+\textbf{sin tendencia entre 41.7\% y
+63.0\%} en todas las ventanas del año.
 
 \begingroup\fontsize{10}{12}\selectfont
 
@@ -551,23 +577,19 @@ distribución es la misma entre fugados y activos. La fracción de fuga oscila
 \caption{Fuga frente a satisfacción, soporte y promociones: las distribuciones de fugados (naranja) y activos (verde) son indistinguibles en toda variable.}\label{fig:churn-rel}
 \end{figure}
 
+\newpage
+
 \section{¿Cuándo se van los clientes? (análisis de supervivencia)}\label{cuuxe1ndo-se-van-los-clientes-anuxe1lisis-de-supervivencia}
 
-La curva de Kaplan--Meier global (Figura \ref{fig:km-global}) responde la
-primera pregunta: la fuga \textbf{no se concentra en ningún periodo} del año:
-en promedio 1.45 clientes fugan por día. La señal está en el
-reloj, no en el calendario: la \textbf{probabilidad de fuga por día crece con los
-días de silencio del cliente}, de 0.15\% a
-1.43\% por día (Figura \ref{fig:km-hazard}).
-
-\begin{figure}[H]
-
-{\centering \includegraphics{Borrador_1_files/figure-latex/km-hazard-1} 
-
-}
-
-\caption{Riesgo diario de fuga por tramo de inactividad: crece de 0.15\% a 1.43\% por día (9.7 veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil.}\label{fig:km-hazard}
-\end{figure}
+La primera señal llega de la curva de Kaplan--Meier global
+(Figura \ref{fig:km-global}): la fuga \textbf{no se concentra en ningún periodo del
+año} --- en promedio 1.45 clientes fugan cada día, sin un
+tramo del calendario que concentre el abandono. La señal está en la
+\textbf{inactividad}: la \textbf{probabilidad de fuga por día crece con los días
+transcurridos desde la última compra}, de 0.17\% en el
+primer mes a 3.08\% en el último tramo (Figura
+\ref{fig:km-hazard}); el abandono se concentra, entonces, en los clientes con
+mayor tiempo de inactividad.
 
 \begin{figure}[H]
 
@@ -575,21 +597,38 @@ días de silencio del cliente}, de 0.15\% a
 
 }
 
-\caption{Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad); la mitad de la base habría fugado hacia el día 269. La acción de retención debe activarse antes del día 180.}\label{fig:km-global}
+\caption{Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad)}\label{fig:km-global}
 \end{figure}
 
 La permanencia individual es del
 94.9\% al día 30, 85.9\% al día 90 y
-70.4\% al día 180 (desde la última compra del cliente); la mediana de ``sobrevivencia'' es de
-269 días,
+70.4\% al día 180 (desde la última compra del cliente); la mediana es de
+269 días (IC 95\%: 255--283),
 es decir, \textbf{la mitad de la base habría fugado hacia los
 9 meses de inactividad}.
-Parte de la aceleración final de la curva refleja el cierre de la
-ventana de observación y no un cambio de comportamiento.
+Parte de la aceleración final se explica por la censura administrativa
+al cierre de la ventana (segunda consecuencia de la construcción del par)
+y no por un cambio de comportamiento.
 
-Las comparaciones por segmento (Figura \ref{fig:km-segmentos}) responden la
-segunda pregunta: no se distingue
-un segmento que fuga más rápido.
+El detalle por tramos cierra la respuesta: en ventanas homogéneas de \textasciitilde30 días
+(Figura \ref{fig:km-hazard}), el riesgo diario se sostiene alrededor de
+0.14--0.23\% durante los primeros seis
+meses, empieza a crecer hacia el día 180 y se dispara en el último mes
+(3.08\% por día): a mayor inactividad, mayor riesgo de
+fuga por lo que la fuga se concentra en la cola derecha de la inactividad.
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Borrador_1_files/figure-latex/km-hazard-1} 
+
+}
+
+\caption{Riesgo diario de fuga por tramo de inactividad: crece de 0.14\% a 3.08\% por día (21.5 veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil.}\label{fig:km-hazard}
+\end{figure}
+
+La tercera pregunta es si las promociones y la calidad del soporte se asocian a la retención:
+las curvas de la Figura \ref{fig:km-segmentos} reúnen ambos contrastes y no muestran un efecto en el
+nivel de retención de los clientes.
 
 \begin{itemize}
 \tightlist
@@ -603,7 +642,12 @@ un segmento que fuga más rápido.
 \end{itemize}
 
 \begin{notatecnica}
-  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia); ningún p alcanza 0.05.
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere).
+  
+  Satisfacción: $\chi^2$ = 1.44 (1 g.l.), p = 0.230.\\
+  Promociones: $\chi^2$ = 1.35 (2 g.l.), p = 0.509.
+  
+  Ningún p alcanza 0.05.
 \end{notatecnica}
 
 \begin{figure}
@@ -616,17 +660,34 @@ un segmento que fuga más rápido.
 \end{figure}
 
 Para ponderar todas las variables a la vez, el modelo de Cox estima cuánto
-multiplica cada característica el riesgo de fuga manteniendo el resto constante
-(Tabla \ref{tab:cox-tabla}). \textbf{Ninguna razón de riesgo (HR) se separa de 1.0 de
-forma apreciable}: el intervalo de cada variable contiene al 1.0, y la más
-cercana (gasto total, p = 0.054) no alcanza el umbral de 0.05.
+multiplica cada característica el riesgo de fuga
+si el resto de características se mantienen constantes
+(Tabla \ref{tab:cox-tabla}). El HR es \textbf{una multiplicación del
+riesgo}, siempre respecto a un cliente igual en todo lo demás pero un paso
+más arriba en esa característica.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{HR = 1} significa que la característica no cambia la fuga
+\item
+  \textbf{HR \textgreater{} 1} que cada paso adicional aumenta la fuga (HR = 2 sería doble riesgo por paso)
+\item
+  \textbf{HR \textless{} 1} que cada paso disminuye la fuga (HR = 0.5, mitad).
+\end{itemize}
+
+\textbf{En la Tabla 4 todos los HR son casi 1 y su rango plausible
+(IC 95\%) encierra al 1.0}: no hay evidencia de que alguna característica
+del cliente mueva la fuga;
+la más cercana a ser significativa (gasto total: HR de 1.031 por cada 1,000 USD) tiene
+p = 0.054 y no alcanza el umbral de 0.05.
 
 \newpage
 
 \begingroup\fontsize{10}{12}\selectfont
 
 \begin{longtable}[t]{|c|c|c|c|}
-\caption{\label{tab:cox-tabla}Modelo de Cox: razones de riesgo (HR) por variable. HR > 1 aumenta el riesgo de fuga; ningún intervalo excluye al 1.0 (el de Gasto lo roza por arriba, p = 0.054) → ningún efecto detectable.}\\
+\caption{\label{tab:cox-tabla}Modelo de Cox: cada HR es cuánto multiplica el riesgo de fuga por un paso más en esa variable, con todo lo demás constante. HR = 1, sin efecto; arriba de 1 lo aumenta; abajo de 1 lo reduce. Todas las variables muestran HR cercanos a 1 y ningún intervalo de confianza al 95 por ciento excluye al 1.0: ninguna mueve el riesgo de forma detectable (el más cercano es Gasto, p = 0.054).}\\
 \hline
 \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{Variable}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{HR}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{IC}}} & \cellcolor[HTML]{264653}{\textcolor{white}{\textbf{p}}}\\\endhead
 \hline
@@ -659,18 +720,20 @@ cercana (gasto total, p = 0.054) no alcanza el umbral de 0.05.
 
 \section{Qué implica esto para el negocio}\label{quuxe9-implica-esto-para-el-negocio}
 
-\textbf{1. El riesgo no distingue perfiles y crece con el silencio: actuar a todos,
-antes que tarde.} Con 52.6\% de fuga anual, sin
+\textbf{1. El riesgo no distingue perfiles y crece con la inactividad:
+retención para toda la base, activada por inactividad.}
+Con 52.6\% de fuga anual, sin
 segmentos distinguibles y con un riesgo diario que multiplica su nivel
-casi 10 veces entre el primer y el último tramo del año,
+casi 21 veces entre el primer y el último tramo del año,
 un programa de retención dirigido a ``clientes en riesgo'' no tiene a dónde
 apuntar: ningún perfil previo anticipa la fuga. La única señal observable es
 el propio tiempo de inactividad, así que la acción no puede segmentarse por
-perfil y se apoya directamente en el reloj.
+perfil y se programa por días de inactividad: contactar a cada cliente cuando
+su tiempo desde la última compra alcance cierto umbral.
 
 \textbf{La modificación al servicio que este análisis sostiene} es un
 \textbf{\emph{ciclo de recuperación de clientes durante sus primeros 6
-meses de inactividad}}: contacto preventivo a toda la base antes del día
+meses de inactividad}}: contacto preventivo a todo cliente antes del día
 180 desde su última compra (cuando la permanencia sigue en
 70.4\%) --- por ejemplo, incentivo de recompra y recordatorio de valor.\\
 La cadencia de repetición es una decisión de implementación que este
@@ -678,10 +741,9 @@ análisis no puede fijar con estos datos.
 
 \textbf{2. Las promociones actuales no muestran efecto medible; no conviene
 escalarlas.} Fugas y permanencia se comportan igual entre quienes respondieron
-y quienes cancelaron su suscripción a la campaña.\\
-Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de mover la
-retención. Los contactos a soporte tampoco se asocian con la retención: HR de
-1.03 por contacto (p = 0.332).
+y quienes cancelaron su suscripción tras campaña.\\
+Antes de invertir más en la campaña, hay que rediseñarla para que sea capaz de aumentar la
+retención. Los contactos a soporte tampoco se asocian con la retención.
 
 \textbf{3. Mejorar el registro de datos de los clientes es la modificación de mayor valor
 a largo plazo.} Este análisis se limita por cómo se capturó la información: no
@@ -695,7 +757,12 @@ el efecto de las campañas para actuar oportunamente.
 \enlargethispage{1.3cm}
 
 \begin{notatecnica}
-  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (1–364 días), evento = \texttt{Target\_Churn} (526 fugas en 1,000 clientes); censurados a la derecha sin fuga. Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = 0.77 (H0 de riesgos proporcionales: no se rechaza). La base muestra patrones compatibles con datos simulados, por lo que las conclusiones de negocio son provisionales.
+  Tiempo = \texttt{Last\_Purchase\_Days\_Ago} (1–364 días),\\
+  evento = \texttt{Target\_Churn} (526 fugas en 1,000 clientes)
+  
+  censurados a la derecha sin fuga.
+  
+  Cox con todas las covariables de la Tabla \ref{tab:cox-tabla}: ninguna razón de riesgo significativa; \texttt{cox.zph} global p = 0.77 (H0 de riesgos proporcionales: no se rechaza).
 \end{notatecnica}
 
 \end{document}

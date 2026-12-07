@@ -346,6 +346,8 @@ No decide:
 Con las tres respuestas, la dirección puede fijar
 cuándo actuar, a quién apuntar y qué del servicio revisar primero.
 
+\newpage
+
 # La base y su limpieza
 
 La base tiene `r num(num_clientes, 0)` clientes y `r num_vars` variables
@@ -404,6 +406,8 @@ información de que seguían activos al cierre.
 * Si la regla con que la tienda declara la fuga se basa en otra forma de registro
 (antigüedad, calendario), este registro no puede distinguirlo: las
 conclusiones valen para los días de inactividad.
+
+\newpage
 
 # ¿Quiénes son y cómo compran? (exploración)
 
@@ -596,6 +600,8 @@ p_prom <- ggplot(datos, aes(Promotion_Response, fill = Estado)) +
 p_sat + p_sop + p_prom + plot_layout(nrow = 1, widths = c(1, 1, 1.3)) +
   plot_annotation(theme = tema_reporte)
 ```
+
+\newpage
 
 # ¿Cuándo se van los clientes? (análisis de supervivencia)
 

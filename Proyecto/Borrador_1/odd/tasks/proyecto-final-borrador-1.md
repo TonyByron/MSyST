@@ -180,3 +180,8 @@ texto (verificado:_TRUE, tus ediciones la quitaron), "tercer", Tabla 1
 cuatro-vs-tres, Transaccion 0.709 vs "casi 1", casi-21 vs 17.8/21.5.
 Fix inline autorizado (criterio L1 menores + hallazgos dobles). Re-judgment
 acotada despues del fix.
+L20. 2026-12-06, fix de ronda 3 commit d43381d: hazard_ini (0.17, tramo 1),
+rango semestre min-max (0.14-0.23), Figura 7 referida, ortografia
+(estan/Que/tercera). Render listo; siguen solo SUGGESTION menores
+(suma pt, Tabla 1 cuatro-vs-tres, Diferencia Tabla 3, producto/servicio).
+Plan: re-judgment acotada ronda 4 opcional con Tony.
