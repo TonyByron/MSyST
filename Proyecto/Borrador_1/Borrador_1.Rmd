@@ -182,7 +182,6 @@ trans_rango  <- range(datos$Average_Transaction_Amount)
 
 # Resumen de género (proporciones)
 props_genero <- prop.table(table(datos$Gender))
-# Proporciones exactas de género (para el texto de exploración)
 pct_mujer  <- 100 * props_genero["Female"]
 pct_hombre <- 100 * props_genero["Male"]
 pct_otro   <- 100 * props_genero["Other"]
@@ -500,7 +499,8 @@ base. Esta primera señal anticipa el hallazgo central del análisis de superviv
 
 ```{r correlaciones, fig.cap="Correlaciones entre variables numéricas: todas cercanas a cero; la base no tiene segmentos naturales.", fig.width=4.9, fig.height=3.6, fig.pos="H"}
 # Figura 3: mapa de calor de correlaciones =============================================================================
-# Etiquetas ultra-cortas para que la matriz sea legible a 45 grados
+# Etiquetas del mapa de calor: conexión claves de datos (-nombres_cortos, medias)
+# con ultra-cortas (eje legible a 45 grados) en cascada de una sola aplicacion
 nombres_muy_cortos <- c("Edad" = "Edad", "Ingreso" = "Ing", "Gasto" = "Gasto",
   "Antigüedad" = "Antig", "Compras" = "Compr", "Trans. prom." = "Trans",
   "Devoluciones" = "Devol", "Soporte" = "Soport", "Satisfacción" = "Satisf",
@@ -524,8 +524,6 @@ as.data.frame(as.table(correlacion)) %>%
   theme_minimal(base_size = 10) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
-
-\newpage
 
 # ¿Qué distingue a quien fuga? (comparación inicial)
 
@@ -595,7 +593,7 @@ días de silencio del cliente**, de `r num(100 * hazard_min, 2)`% a
 `r num(100 * hazard_max, 2)`% por día (Figura \@ref(fig:km-hazard)).
 
 ```{r km-hazard, fig.cap=paste0("Riesgo diario de fuga por tramo de inactividad: crece de ", num(100 * hazard_min, 2), "% a ", num(100 * hazard_max, 2), "% por día (", num(crec_hazard, 1), " veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil."), fig.width=6.2, fig.height=2.2, fig.pos="H"}
-# Figura: hazard por tramos de inactividad =============================================================
+# Figura 5: hazard actuarial por tramos de inactividad =====================================================
 ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
   geom_col(fill = col_acento, color = "white") +
   geom_text(aes(label = sprintf("%.2f%%", 100 * hazard_dia)),
@@ -607,7 +605,7 @@ ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
 ```
 
 ```{r km-global, fig.cap=paste0("Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad); la mitad de la base habría fugado hacia el día ", num(mediana_dias, 0), ". La acción de retención debe activarse antes del día ", num(umbral_dias, 0), "."), fig.width=5.7, fig.height=2.2, fig.pos="H"}
-# Figura 5: curva global con tabla de riesgo ===========================================================================
+# Figura 6: curva global con tabla de riesgo ===========================================================================
 km_fig <- ggsurvplot(km_global,
            conf.int   = TRUE,
            risk.table = TRUE,
@@ -634,9 +632,9 @@ La permanencia individual es del
 `r num(mediana_dias, 0)` días (IC 95%: `r num(ic_mediana[1], 0)`–`r num(ic_mediana[2], 0)`),
 es decir, **la mitad de la base habría fugado hacia los
 `r round(mediana_dias / 30.4)` meses de inactividad**.
-Parte de la aceleración final de la curva refleja el cierre de la
-ventana de observación y no un cambio de comportamiento (tercera
-consecuencia de la construcción del par, sección de supervivencia).
+Parte de la aceleración final se explica por la censura administrativa
+al cierre de la ventana (segunda consecuencia de la construcción del par)
+y no por un cambio de comportamiento.
 
 Las comparaciones por segmento (Figura \@ref(fig:km-segmentos)) responden la
 segunda pregunta: no se distingue
@@ -653,7 +651,7 @@ ignoraron o cancelaron su suscripción a las promociones tampoco se detectan dif
 \end{notatecnica}
 
 ```{r km-segmentos, fig.cap=paste0("Permanencia según satisfacción y respuesta a promociones: las curvas se traslapan (log-rank p=", num(p_lr_sat, 3), " y p=", num(p_lr_prom, 3), "); ningún segmento retiene mejor que otro."), fig.width=6.4, fig.height=3.2}
-# Figura 6: Kaplan–Meier por segmentos =================================================================================
+# Figura 7: Kaplan–Meier por segmentos =================================================================================
 g_sat <- ggsurvplot(km_sat, data = datos,
                     palette = c(col_neutro, col_acento),
                     xlab = "Días", ylab = "Permanencia",
@@ -676,8 +674,6 @@ multiplica cada característica el riesgo de fuga manteniendo el resto constante
 (Tabla \@ref(tab:cox-tabla)). **Ninguna razón de riesgo (HR) se separa de 1.0 de
 forma apreciable**: el intervalo de cada variable contiene al 1.0, y la más
 cercana (gasto total, p = `r num(cox_min_p, 3)`) no alcanza el umbral de 0.05.
-
-\newpage
 
 ```{r cox-tabla}
 # Tabla del modelo de Cox (HR legibles) ================================================================================
