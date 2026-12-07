@@ -129,6 +129,30 @@ severidad MAJOR (solo odmito BLOCKER/CRITICAL; prohibido promover
 severidades) -> fix inline del padre con autorizacion explicita de Tony.
 Aplicado: factor cronologico + denominador persona-tiempo actuarial
 (0.17%->3.08% por dia, 18.4x) + AGENTS.md sincronizado (titulo y sin tope).
-Render 9 pp, barras en orden, cifras verias en PDF. Commit d8723d8.
+Render 9 pp, barras en orden, cifras verificadas en PDF. Commit d8723d8.
 Sigue: re-judgment ronda 2 con vocabulario canónico BLOCKER/CRITICAL/
 WARNING/SUGGESTION.
+L12. 2026-12-06, JD ronda 2 (re-judgment acotada al delta d8723d8): jueces A
+y B coinciden — JD-A-001 RESUELTO (orden cronologico verificado con
+coordenadas del PDF de la figura) y JD-A-002 RESUELTO (replica R
+independiente: 0.001671/0.002201/0.003823/0.006422/0.010492/0.030816; sin
+doble conteo ni huecos; pt total 182,890 dias-cliente). Unico finding del
+delta: SUGGESTION compartido (comentario obsoleto) -> corregido inline en
+commit b7aaf06. Hallazgos info para T8: "tres tercios" (34/33/32%), Tabla 4
+abre p.9. JUDGMENT: APPROVED ✅ (ronda 2 de 2; sin BLOCKER pendientes).
+L13. 2026-12-06, T7 ronda 1 del asesor: 8 rubros ✅, 2 ⚠ (IC de mediana no
+reportado; falta H1/estadistico en log-rank) + top-3 (Figura 3 ilegible,
+formalidad de pruebas, lenguaje reloj-calendario). Correcciones aplicadas
+inline y commit 9207cd8 + AGENTS.md sincronizado (render y sin tope).
+Relanzada ronda 2 del asesor para confirmar.
+L14. 2026-12-06, T7 ronda 2 del asesor: los 2 ⚠ cerrados (IC verifico,
+chi²/gl verificados), 9/9 rubros ✅, cero fallos importantes.
+Pendientes menores: remisión de consecuencias, layout, comentarios
+desfasados, nombres en portada, comentario de género duplicado, cascada
+de renombres.
+L15. 2026-12-06, T8 pulido final commit a54a1f9: remision a segunda
+consecuencia (censura tipo I) en p.7; se quitó el \newpage redundante
+antes de "¿Quedé distingue a quien fuga?" y y el reflujo resolvió el
+balance de páginas; numeración de chunk alineada a
+PDF (5/6/7); comentario duplicado de género eliminado; cascada de
+renombres documentada. Veredo de asesor: listo sin fallos importantes.
