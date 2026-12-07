@@ -182,6 +182,10 @@ trans_rango  <- range(datos$Average_Transaction_Amount)
 
 # Resumen de género (proporciones)
 props_genero <- prop.table(table(datos$Gender))
+# Proporciones exactas de género (para el texto de exploración)
+pct_mujer  <- 100 * props_genero["Female"]
+pct_hombre <- 100 * props_genero["Male"]
+pct_otro   <- 100 * props_genero["Other"]
 outliers     <- sapply(select(datos, where(is.numeric), -Customer_ID, -evento, -tiempo), function(x){
   q <- quantile(x, c(.25, .75)); sum(x < q[1] - 1.5 * (q[2] - q[1]) | x > q[2] + 1.5 * (q[2] - q[1]))
 })
@@ -197,8 +201,14 @@ p180         <- summary(km_global, times = 180)$surv
 umbral_dias  <- 180
 mediana_dias <- summary(km_global)$table["median"]
 ic_mediana   <- summary(km_global)$table[c("0.95LCL", "0.95UCL")]
-p_lr_sat     <- survdiff(Surv(tiempo, evento) ~ satisfaccion_grupo, data = datos)$pvalue
-p_lr_prom    <- survdiff(Surv(tiempo, evento) ~ Promotion_Response, data = datos)$pvalue
+lr_sat     <- survdiff(Surv(tiempo, evento) ~ satisfaccion_grupo, data = datos)
+lr_prom    <- survdiff(Surv(tiempo, evento) ~ Promotion_Response, data = datos)
+p_lr_sat   <- lr_sat$pvalue
+p_lr_prom  <- lr_prom$pvalue
+chisq_sat  <- lr_sat$chisq
+gl_sat     <- length(lr_sat$n) - 1
+chisq_prom <- lr_prom$chisq
+gl_prom    <- length(lr_prom$n) - 1
 
 modelo_cox <- coxph(
   Surv(tiempo, evento) ~
@@ -310,7 +320,7 @@ Un cliente que no ha fugado al cierre del análisis
 simplemente aporta la información de que sobrevivió hasta su último registro
 (censura); no se le descarta.
 
-**Alcance y límites.** El análisis decide (1) en qué momento del año
+**Alcance y límites.** El análisis decide (1) a qué grado de inactividad
 se concentra la fuga y (2) si algún segmento observable fuga más rápido que
 otro (¿a quién apuntar?), y evalúa (3) si promociones y soporte están
 asociados a la retención (¿qué modificar del servicio?). No decide: montos de
@@ -389,8 +399,9 @@ de comportamiento: ingresos de `r num(ingreso_rango[1], 0)` a
 `r num(edad_rango[1], 0)` a `r num(edad_rango[2], 0)` años y una antigüedad
 que llega a `r num(antig_rango[2], 0)` años; ni el gasto ni las compras ni
 las transacciones promedio muestran valores extremos
-(Figura \@ref(fig:extremos)). En género el público se reparte en tres
-tercios (Figura \@ref(fig:perfil)).
+(Figura \@ref(fig:extremos)). En género el público se reparte en tres bloques
+casi iguales (`r num(pct_mujer, 0)`% mujeres, `r num(pct_hombre, 0)`% hombres,
+`r num(pct_otro, 0)`% otro; Figura \@ref(fig:perfil)).
 
 ```{r resumen-perfil}
 # Tabla resumen estadístico del perfil (media, mediana, mínimo y máximo) ======
@@ -489,13 +500,24 @@ base. Esta primera señal anticipa el hallazgo central del análisis de superviv
 
 ```{r correlaciones, fig.cap="Correlaciones entre variables numéricas: todas cercanas a cero; la base no tiene segmentos naturales.", fig.width=4.9, fig.height=3.6, fig.pos="H"}
 # Figura 3: mapa de calor de correlaciones =============================================================================
+# Etiquetas ultra-cortas para que la matriz sea legible a 45 grados
+nombres_muy_cortos <- c("Edad" = "Edad", "Ingreso" = "Ing", "Gasto" = "Gasto",
+  "Antigüedad" = "Antig", "Compras" = "Compr", "Trans. prom." = "Trans",
+  "Devoluciones" = "Devol", "Soporte" = "Soport", "Satisfacción" = "Satisf",
+  "Últ. compra" = "Últ.c", "Fuga" = "Fuga")
 correlacion <- cor(select(datos, where(is.numeric), -Customer_ID, -tiempo) %>%
                      rename(Fuga = evento))
-dimnames(correlacion) <- lapply(dimnames(correlacion), function(x) ifelse(is.na(nombres_cortos[x]), x, nombres_cortos[x]))
+dimnames(correlacion) <- lapply(dimnames(correlacion), function(x) {
+  y <- ifelse(is.na(nombres_cortos[x]), x, nombres_cortos[x])
+  ifelse(is.na(nombres_muy_cortos[y]), y, nombres_muy_cortos[y])
+})
 
 as.data.frame(as.table(correlacion)) %>%
   ggplot(aes(Var1, Var2, fill = Freq)) +
   geom_tile(color = "white") +
+  geom_text(aes(label = sprintf("%.2f", Freq), color = abs(Freq) > 0.5),
+            size = 2.0, show.legend = FALSE) +
+  scale_color_manual(values = c("TRUE" = "white", "FALSE" = "black"), guide = "none") +
   scale_fill_gradient2(low = "#7B6D8D", mid = "white", high = "#E9C46A",
                        limits = c(-1, 1), name = "r") +
   labs(x = NULL, y = NULL) +
@@ -609,11 +631,12 @@ km_fig
 La permanencia individual es del
 `r num(100 * p30)`% al día `r round(umbral_dias / 6)`, `r num(100 * p90)`% al día 90 y
 `r num(100 * p180)`% al día `r umbral_dias` (desde la última compra del cliente); la mediana de "sobrevivencia" es de
-`r num(mediana_dias, 0)` días,
+`r num(mediana_dias, 0)` días (IC 95%: `r num(ic_mediana[1], 0)`–`r num(ic_mediana[2], 0)`),
 es decir, **la mitad de la base habría fugado hacia los
 `r round(mediana_dias / 30.4)` meses de inactividad**.
 Parte de la aceleración final de la curva refleja el cierre de la
-ventana de observación y no un cambio de comportamiento.
+ventana de observación y no un cambio de comportamiento (tercera
+consecuencia de la construcción del par, sección de supervivencia).
 
 Las comparaciones por segmento (Figura \@ref(fig:km-segmentos)) responden la
 segunda pregunta: no se distingue
@@ -626,7 +649,7 @@ ignoraron o cancelaron su suscripción a las promociones tampoco se detectan dif
 (p = `r num(p_lr_prom, 3)`).
 
 \begin{notatecnica}
-  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia); ningún p alcanza 0.05.
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere). Satisfacción: $\\chi^2$ = `r num(chisq_sat, 2)` (1 g.l.); promociones: $\\chi^2$ = `r num(chisq_prom, 2)` (2 g.l.). Ningún p alcanza 0.05.
 \end{notatecnica}
 
 ```{r km-segmentos, fig.cap=paste0("Permanencia según satisfacción y respuesta a promociones: las curvas se traslapan (log-rank p=", num(p_lr_sat, 3), " y p=", num(p_lr_prom, 3), "); ningún segmento retiene mejor que otro."), fig.width=6.4, fig.height=3.2}
