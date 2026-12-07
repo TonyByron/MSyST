@@ -1,4 +1,4 @@
-# AGENTS.md — Tarea Práctica 5 (Modelos de supervivencia)
+# AGENTS.md — Proyecto final, primer borrador (Modelos de supervivencia)
 
 ## Contexto del proyecto
 
@@ -27,9 +27,10 @@ académico ni un revisor de teoría. Consecuencias para todo el documento:
 
 ## Extensión y ritmo
 
-- Tope duro: **8 páginas**. El objetivo de trabajo es el mínimo que sostenga
-  el análisis (referencia: 5–6); el tope es una cota, no una meta — no se
-  rellena para llegar. Si el contenido excede 8, se recorta texto, no figuras.
+- Extensión **sin tope explícito** (decisión de Tony, 2026-12-06): el objetivo
+  sigue siendo el mínimo que sostenga el análisis — no se rellena para llegar.
+  Si el contenido crece más allá de la referencia de ritmo, preferir recortar
+  texto (no figuras) y fusionar páginas huecas.
 - El reporte debe mantenerse **dinámico**: gráficas y tablas dominan sobre
   bloques de prosa; ningún bloque de texto supera ~1 columna sin apoyo visual.
 - Referencia de extensión y diseño: `../Tarea_practica_1/` (misma plantilla,

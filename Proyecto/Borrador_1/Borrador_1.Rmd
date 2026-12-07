@@ -247,11 +247,16 @@ rango_pct   <- range(pct_ventana)
 
 # Hazard por tramo: eventos del tramo / clientes en riesgo al inicio del tramo,
 # normalizado por la longitud del tramo (probabilidad de fuga por día)
-riesgo_ini    <- sapply(cortes_h[-length(cortes_h)], function(t) sum(datos$tiempo >= t))
 ev_tramo      <- sapply(seq_len(length(cortes_h) - 1), function(j)
                   sum(datos$evento == 1 & datos$tiempo > cortes_h[j] & datos$tiempo <= cortes_h[j + 1]))
-hazard_tramos <- (ev_tramo / riesgo_ini) / (cortes_h[-1] - cortes_h[-length(cortes_h)])
-hazard_tbl    <- data.frame(Tramo = levels(ventanas), hazard_dia = hazard_tramos)
+# Denominador actuarial (persona-tiempo en dias por tramo): cada cliente observa
+# desde el inicio del tramo hasta min(su inactividad al cierre, fin del tramo);
+# respeta la censura dentro del tramo declarada en la seccion de supervivencia
+pt_tramo      <- sapply(seq_len(length(cortes_h) - 1), function(j)
+                  sum(pmax(0, pmin(datos$tiempo, cortes_h[j + 1]) - cortes_h[j])))
+hazard_tramos <- ev_tramo / pt_tramo
+hazard_tbl    <- data.frame(Tramo = factor(levels(ventanas), levels = levels(ventanas)),
+                            hazard_dia = hazard_tramos)
 hazard_min    <- min(hazard_tramos)
 hazard_max    <- max(hazard_tramos)
 crec_hazard   <- hazard_max / hazard_min
