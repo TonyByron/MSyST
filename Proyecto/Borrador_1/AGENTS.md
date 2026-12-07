@@ -134,8 +134,18 @@ toda figura y tabla citada en el texto debe referenciarse con
 
 ## Compilación y verificación (antes de dar por terminado un cambio)
 
-1. `rmarkdown::render("Tarea_Practica_5.Rmd")` sin errores.
+1. `rmarkdown::render("Borrador_1.Rmd")` sin errores.
 2. Revisar el `.log`/`.tex` por "Missing character" y overfull severos.
 3. Confirmar: todas las figuras aparecen y están referenciadas; no hay
-   salidas de código repetitivas ni `##` de consola visibles; el total no
-   rebasa el tope de páginas.
+   salidas de código repetitivas ni `##` de consola visibles; la extensión
+   debe mantenerse concisa (sin tope explícito; ver arriba).
+
+## Registro de ronda del asesor (2026-12-06)
+
+Ronda 1: 8 rubros ✅; áreas cerradas en commit `9207cd8`: IC de la mediana KM
+reportado (255–283), H0/H1 y chi²/gl del log-rank en nota técnica, Figura 3
+con etiquetas legibles y r en cada casilla, género por porcentajes exactos,
+alcance en "grado de inactividad" (coherente con el reloj). Pendiente de
+pulido T8: p.5 casi vacía, Tabla 4 huérfana en p.9, estilo de curvas KM,
+variables sin usar en `preparacion`, y `rmarkdown::render("Borrador_1.Rmd")`
+en la sección de compilación de este archivo (referencia vieja).
