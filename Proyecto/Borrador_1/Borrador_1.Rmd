@@ -270,8 +270,11 @@ hazard_tbl    <- data.frame(Tramo = factor(levels(ventanas), levels = levels(ven
 hazard_min    <- min(hazard_tramos)
 hazard_max    <- max(hazard_tramos)
 crec_hazard   <- hazard_max / hazard_min
-# Nivel plano del primer semestre: hazard promedio de los primeros 6 tramos (~180 días)
-hazard_semi  <- mean(hazard_tramos[1:6])
+# Nivel del primer tramo (0-30) y rango real del primer semestre (tramos 1-6, min-max)
+hazard_ini      <- hazard_tramos[1]
+hazard_semi_min <- min(hazard_tramos[1:6])
+hazard_semi_max <- max(hazard_tramos[1:6])
+hazard_semi     <- mean(hazard_tramos[1:6])
 
 # Etiquetas cortas para la matriz de correlaciones (Figura 3)
 nombres_cortos <- c(
@@ -330,7 +333,7 @@ simplemente aporta la información de que sobrevivió hasta su último registro
 
 **Alcance y límites.** El análisis decide 
 
-1. Que periodo concentra mayor fuga.
+1. ¿Qué periodo concentra mayor fuga?
 2. A qué grado de inactividad se concentra la fuga.
 3. Evalúa si promociones y soporte están asociados a la retención (¿qué modificar del servicio?).
 4. Si algún segmento observable fuga más rápido que otro (¿a quién apuntar?).
@@ -389,7 +392,7 @@ a promociones.
 El tiempo del análisis se mide en días de inactividad
 (tiempo transcurrido entre la última compra y el cierre)
 porque la base no registra fecha de alta ni fecha de baja y las compras
-no estan fechadas; de cada cliente solo hay un registro al cierre
+no están fechadas; de cada cliente solo hay un registro al cierre
 del año. El tiempo se define entonces hacia atrás, desde la última compra
 hasta el cierre, con un origen común. Tres consecuencias declaradas:
 
@@ -601,8 +604,8 @@ La primera señal llega de la curva de Kaplan–Meier global
 año** — en promedio `r num(ritmo_dia, 2)` clientes fugan cada día, sin un
 tramo del calendario que concentre el abandono. La señal está en la
 **inactividad**: la **probabilidad de fuga por día crece con los días
-transcurridos desde la última compra**, de `r num(100 * hazard_min, 2)`% al
-inicio a `r num(100 * hazard_max, 2)`% en el último mes (Figura
+transcurridos desde la última compra**, de `r num(100 * hazard_ini, 2)`% en el
+primer mes a `r num(100 * hazard_max, 2)`% en el último tramo (Figura
 \@ref(fig:km-hazard)); el abandono se concentra, entonces, en los clientes con
 mayor tiempo de inactividad.
 
@@ -640,7 +643,7 @@ y no por un cambio de comportamiento.
 
 El detalle por tramos cierra la respuesta: en ventanas homogéneas de ~30 días
 (Figura \@ref(fig:km-hazard)), el riesgo diario se sostiene alrededor de
-`r num(100 * hazard_min, 2)`–`r num(100 * hazard_semi, 2)`% durante los primeros seis
+`r num(100 * hazard_semi_min, 2)`–`r num(100 * hazard_semi_max, 2)`% durante los primeros seis
 meses, empieza a crecer hacia el día 180 y se dispara en el último mes
 (`r num(100 * hazard_max, 2)`% por día): a mayor inactividad, mayor riesgo de
 fuga por lo que la fuga se concentra en la cola derecha de la inactividad.
@@ -660,8 +663,8 @@ ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
 ```
 
 
-La tercer pregunta es si las promociones y la calidad del soporte se asocian a la retención:
-Las comparaciones por respuesta a promociones y calidad del servicio no muestran un efecto en el
+La tercera pregunta es si las promociones y la calidad del soporte se asocian a la retención:
+las curvas de la Figura \@ref(fig:km-segmentos) reúnen ambos contrastes y no muestran un efecto en el
 nivel de retención de los clientes.
 
 * Clientes con satisfacción baja (`r num(n_baja, 0)`) y alta (`r num(n_alta, 0)`)

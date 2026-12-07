@@ -160,3 +160,23 @@ L16. 2026-12-06, cierre del slice: 10 commits en feat/proyecto-final-borrador-1
 (verificación T5 con proyecto integrado, fixes JD, asesor r1+r2 y pulido T8).
 Boundary del slice registrado. Entrega pendiente de decisión de Tony:
 merge a main / push / PR; trabajo local completo y verificado.
+L17. 2026-12-06, JD ronda 3 (tras correcciones manuales de Tony): juez B →
+1 CRITICAL (rango hazard del primer semestre usa hazard_semi como techo pero
+es la media: texto dice 0.14-0.19% vs barras 0.21/0.23; '0.14 al inicio' es
+el tramo 2, no el 1), 2 WARNING (Tabla 1 documenta 3 de 4 variables
+construidas: falta Estado; ortografía: 'no estan', 'tercer pregunta',
+'Que periodo'), 3 SUGGESTION ('casi 21' vs 21.5; 'todos HR casi 1' vs
+Transacción 0.709; frase censura repetida en intro y par). Pendiente juez A.
+L18. 2026-12-06, asesor-reporte ronda 3: 9/9 rubros ✅, cero fallos
+importantes; replicación R completa del PDF coincide. Menores: armonizar
+cifras del hazard (0.17 tramo1 / 0.14 tramo2 / 17.8x vs 21.5x),
+ortografía (estan, tercer, Minimo/Maximo, Que periodo), HR 1.031 a mano,
+IC a 2-3 decimales, punto final captions, frase censura duplicada,
+tres/cuatro respuestas, producto/servicio, comentario chunk correlaciones.
+L19. 2026-12-06, JD ronda 3 fusionada (A+B): CONFIRMADOS por ambos: rango
+hazard semestre min-vs-max y "0.14 al inicio" (tramo 1 es 0.17, min es tramo
+2), ortografia "no estan" y "Que periodo". Solo-A: Figura 7 sin @ref en el
+texto (verificado:_TRUE, tus ediciones la quitaron), "tercer", Tabla 1
+cuatro-vs-tres, Transaccion 0.709 vs "casi 1", casi-21 vs 17.8/21.5.
+Fix inline autorizado (criterio L1 menores + hallazgos dobles). Re-judgment
+acotada despues del fix.
