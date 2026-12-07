@@ -240,9 +240,22 @@ nombres <- c("Edad", "Ingreso anual (miles USD)", "Gasto por cada 1,000 USD",
 
 tabla_cox_fmt <- data.frame(
   Variable = nombres,
-  HR       = formatC(hr_tbl, format = "f", digits = 3),
-  IC       = sprintf("[%.4f, %.4f]", ic_tbl[, 1], ic_tbl[, 2]),
-  p        = formatC(cf[, 5], format = "f", digits = 3)
+  HR = formatC(hr_tbl, format = "f", digits = 3),
+  IC = sprintf("[%.4f, %.4f]", ic_tbl[, 1], ic_tbl[, 2]),
+  Lectura = c("cada año más de edad apenas mueve el riesgo",
+              "sin efecto apreciable al comparar niveles de ingreso",
+              "cada 1,000 USD más de gasto no cambia el riesgo de fuga",
+              "más antigüedad no protege ni penaliza",
+              "más compras al año apenas mueve el riesgo",
+              "el tamaño de la transacción no define la fuga",
+              "devolver productos no se asocia con la fuga",
+              "contactar más a soporte no se asocia con la fuga",
+              "un punto más de satisfacción no cambia el riesgo",
+              "aceptar correos no cambia el riesgo",
+              "responder la campaña no cambia el riesgo",
+              "cancelar la campaña no cambia el riesgo"
+  ),
+  p = formatC(cf[, 5], format = "f", digits = 3)
 )
 rownames(tabla_cox_fmt) <- NULL
 
@@ -332,8 +345,8 @@ simplemente aporta la información de que sobrevivió hasta su último registro
 
 1. Que periodo concentra mayor fuga.
 2. A qué grado de inactividad se concentra la fuga.
-3. Si algún segmento observable fuga más rápido que otro (¿a quién apuntar?).
-4. Evalúa si promociones y soporte están asociados a la retención (¿qué modificar del servicio?).
+3. Evalúa si promociones y soporte están asociados a la retención (¿qué modificar del servicio?).
+4. Si algún segmento observable fuga más rápido que otro (¿a quién apuntar?).
 
 No decide:
 
@@ -660,9 +673,9 @@ ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
 ```
 
 
-La tercer pregunta es si existe un segmento que fuga más rápido:
-las comparaciones por segmento (Figura \@ref(fig:km-segmentos)) muestran que no se distingue
-un perfil con fuga más rápida. 
+La tercer pregunta es si las promociones y la calidad del soporte se asocian a la retención:
+Las comparaciones por respuesta a promociones y calidad del servicio no muestran un efecto en el
+nivel de retención de los clientes.
 
 * Clientes con satisfacción baja (`r num(n_baja, 0)`) y alta (`r num(n_alta, 0)`)
 no muestran diferencias de permanencia (log-rank p = `r num(p_lr_sat, 3)`)
@@ -671,7 +684,10 @@ ignoraron o cancelaron su suscripción a las promociones tampoco se detectan dif
 (p = `r num(p_lr_prom, 3)`).
 
 \begin{notatecnica}
-  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere). Satisfacción: $\\chi^2$ = `r num(chisq_sat, 2)` (1 g.l.), p = `r num(p_lr_sat, 3)`; promociones: $\\chi^2$ = `r num(chisq_prom, 2)` (2 g.l.), p = `r num(p_lr_prom, 3)`.
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere).
+  
+  Satisfacción: $\chi^2$ = `r num(chisq_sat, 2)` (1 g.l.), p = `r num(p_lr_sat, 3)`.\\
+  Promociones: $\chi^2$ = `r num(chisq_prom, 2)` (2 g.l.), p = `r num(p_lr_prom, 3)`.
   
   Ningún p alcanza 0.05.
 \end{notatecnica}
@@ -697,14 +713,20 @@ g_sat + g_prom
 
 Para ponderar todas las variables a la vez, el modelo de Cox estima cuánto
 multiplica cada característica el riesgo de fuga manteniendo el resto constante
-(Tabla \@ref(tab:cox-tabla)). **Ninguna razón de riesgo (HR) se separa de 1.0 de
-forma apreciable**: el intervalo de cada variable contiene al 1.0, y la más
-cercana (gasto total, p = `r num(cox_min_p, 3)`) no alcanza el umbral de 0.05.
+(Tabla \@ref(tab:cox-tabla)). El HR es fácil de leer: es **una multiplicación del
+riesgo**, siempre respecto a un cliente igual en todo lo demás pero un paso
+más arriba en esa característica. **HR = 1** significa que la característica no
+cambia la fuga; **HR mayor que 1** que cada paso adicional la aumenta (HR = 2
+sería doble riesgo por paso); **HR menor que 1** que cada paso la protege
+(HR = 0.5, mitad). **En la Tabla 4 todos los HR son casi 1 y su rango plausible
+(IC 95%) encierra al 1.0**: ninguna característica del cliente mueve la fuga;
+la más cercana a ser señal (gasto total: HR de 1.031 por cada 1,000 USD) tiene
+p = `r num(cox_min_p, 3)` y no alcanza el umbral de 0.05.
 
 ```{r cox-tabla}
 # Tabla del modelo de Cox (HR legibles) ================================================================================
 tabla(tabla_cox_fmt,
-      caption = paste0("Modelo de Cox: razones de riesgo (HR) por variable. HR > 1 aumenta el riesgo de fuga; ningún intervalo excluye al 1.0 (el de Gasto lo roza por arriba, p = ", num(cox_min_p, 3), ") → ningún efecto detectable."))
+      caption = paste0("Modelo de Cox: cada HR es cuánto multiplica el riesgo de fuga por un paso más en esa variable, con todo lo demás constante. HR = 1, sin efecto; HR arriba de 1 lo aumenta; abajo de 1 lo reduce. Ningún intervalo de confianza al 95 por ciento excluye al 1.0: ninguna variable mueve el riesgo de forma detectable."))
 ```
 
 # Qué implica esto para el negocio
