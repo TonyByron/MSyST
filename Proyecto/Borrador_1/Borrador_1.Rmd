@@ -245,8 +245,8 @@ ventanas   <- cut(datos$tiempo, cortes_h,
 pct_ventana <- tapply(datos$evento, ventanas, mean)
 rango_pct   <- range(pct_ventana)
 
-# Hazard por tramo: eventos del tramo / clientes en riesgo al inicio del tramo,
-# normalizado por la longitud del tramo (probabilidad de fuga por día)
+# Hazard por tramo (estimador actuarial): eventos del tramo / persona-tiempo
+# observado en el tramo en días-cliente (probabilidad de fuga por día)
 ev_tramo      <- sapply(seq_len(length(cortes_h) - 1), function(j)
                   sum(datos$evento == 1 & datos$tiempo > cortes_h[j] & datos$tiempo <= cortes_h[j + 1]))
 # Denominador actuarial (persona-tiempo en dias por tramo): cada cliente observa

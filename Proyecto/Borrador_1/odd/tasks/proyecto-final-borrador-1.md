@@ -114,3 +114,21 @@ diagnóstico real = confusión de rutas relativas al correr desde
 Proyecto/Borrador_1 (comprobé `../Tareas/` desde el padre equivocado y leí
 `ls-files` de otro contexto). El repo estaba sano; reparación: `read-tree HEAD`
 y commit por ruta absoluta (`-C raíz`). Sin pérdida de datos.
+L9. 2026-12-06, T6 ronda 1 JD: juez B → 1 MAJOR determinista introducido
+(Borrador_1.Rmd:254 / PDF pag 7): figura hazard por tramos con eje X
+lexicografico por Tramo=character (0-90, 181-270, ..., 91-180 ultimo; visual
+sube y cae, contradice caption y tesis). Fix "confirmado por ambos jueces"
+requiere veredicto del juez A (corriendo). Juez B verifico ademas cifras
+PDF==R (ren-dor: fugas 526, mediana 269, hazard 0.15->1.43, Cox completo).
+L10. 2026-12-06, JD ronda 1 fusionada: JD-A-001 eje X lexicografico (MAJOR,
+CONFIRMADO por A y B); JD-A-002 hazard sin censura en tramo (MAJOR, solo A,
+verificado luego por el padre: actuarial 0.17->3.08%, 18.4x); info: tres
+tercios, AGENTS.md desactualizado, tabla 4 huorfana p.9.
+L11. 2026-12-06, correccion ronda 1: el runtime de jd-fix-agent rechaza
+severidad MAJOR (solo odmito BLOCKER/CRITICAL; prohibido promover
+severidades) -> fix inline del padre con autorizacion explicita de Tony.
+Aplicado: factor cronologico + denominador persona-tiempo actuarial
+(0.17%->3.08% por dia, 18.4x) + AGENTS.md sincronizado (titulo y sin tope).
+Render 9 pp, barras en orden, cifras verias en PDF. Commit d8723d8.
+Sigue: re-judgment ronda 2 con vocabulario canónico BLOCKER/CRITICAL/
+WARNING/SUGGESTION.
