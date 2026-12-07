@@ -383,6 +383,7 @@ que se contrastan las curvas; las comparaciones usan satisfacción y respuesta
 a promociones.
 
 El tiempo del análisis se mide en días de inactividad
+(tiempo transcurrido entre la última compra y el cierre)
 porque la base no registra fecha de alta ni fecha de baja y las compras
 no estan fechadas; de cada cliente solo hay un registro al cierre
 del año. El tiempo se define entonces hacia atrás, desde la última compra
@@ -395,7 +396,7 @@ que es la que una acción de retención puede actuar.
 información de que seguían activos al cierre.
 * Si la regla con que la tienda declara la fuga se basa en otra forma de registro
 (antigüedad, calendario), este registro no puede distinguirlo: las
-conclusiones valen para el los días de inactividad.
+conclusiones valen para los días de inactividad.
 
 # ¿Quiénes son y cómo compran? (exploración)
 
@@ -591,9 +592,9 @@ p_sat + p_sop + p_prom + plot_layout(nrow = 1, widths = c(1, 1, 1.3)) +
 
 La curva de Kaplan–Meier global (Figura \@ref(fig:km-global)) responde la
 primera pregunta: la fuga **no se concentra en ningún periodo** del año:
-en promedio `r num(ritmo_dia, 2)` clientes fugan por día. La señal está en el
-reloj, no en el calendario: la **probabilidad de fuga por día crece con los
-días de silencio del cliente**, de `r num(100 * hazard_min, 2)`% a
+en promedio `r num(ritmo_dia, 2)` clientes fugan por día. La señal está en la
+**inactividad**, no en el calendario: la **probabilidad de fuga por día crece con los
+días transcurridos desde la última compra del cliente**, de `r num(100 * hazard_min, 2)`% a
 `r num(100 * hazard_max, 2)`% por día (Figura \@ref(fig:km-hazard)).
 
 ```{r km-hazard, fig.cap=paste0("Riesgo diario de fuga por tramo de inactividad: crece de ", num(100 * hazard_min, 2), "% a ", num(100 * hazard_max, 2), "% por día (", num(crec_hazard, 1), " veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil."), fig.width=6.2, fig.height=2.2, fig.pos="H"}
@@ -696,7 +697,8 @@ casi `r num(crec_hazard, 0)` veces entre el primer y el último tramo del año,
 un programa de retención dirigido a "clientes en riesgo" no tiene a dónde
 apuntar: ningún perfil previo anticipa la fuga. La única señal observable es
 el propio tiempo de inactividad, así que la acción no puede segmentarse por
-perfil y se apoya directamente en el reloj.
+perfil y se programa por días de inactividad: contactar a cada cliente cuando
+su tiempo desde la última compra alcance el umbral.
 
 **La modificación al servicio que este análisis sostiene** es un
 **_ciclo de recuperación de clientes durante sus primeros `r round(umbral_dias / 30.4)`
