@@ -156,3 +156,7 @@ antes de "¿Quedé distingue a quien fuga?" y y el reflujo resolvió el
 balance de páginas; numeración de chunk alineada a
 PDF (5/6/7); comentario duplicado de género eliminado; cascada de
 renombres documentada. Veredo de asesor: listo sin fallos importantes.
+L16. 2026-12-06, cierre del slice: 10 commits en feat/proyecto-final-borrador-1
+(verificación T5 con proyecto integrado, fixes JD, asesor r1+r2 y pulido T8).
+Boundary del slice registrado. Entrega pendiente de decisión de Tony:
+merge a main / push / PR; trabajo local completo y verificado.
