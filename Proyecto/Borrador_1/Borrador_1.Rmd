@@ -604,7 +604,7 @@ tramo del calendario que concentre el abandono. La señal está en la
 transcurridos desde la última compra**, de `r num(100 * hazard_min, 2)`% al
 inicio a `r num(100 * hazard_max, 2)`% en el último mes (Figura
 \@ref(fig:km-hazard)); el abandono se concentra, entonces, en los clientes con
-mayor tiempo de silencio.
+mayor tiempo de inactividad.
 
 ```{r km-global, fig.cap=paste0("Kaplan–Meier global: la permanencia cae cada vez más rápido conforme pasan los días desde la última compra (el riesgo diario crece con la inactividad)"), fig.width=5.7, fig.height=2.2, fig.pos="H"}
 # Figura 5: curva global con tabla de riesgo ===========================================================================
@@ -643,7 +643,7 @@ El detalle por tramos cierra la respuesta: en ventanas homogéneas de ~30 días
 `r num(100 * hazard_min, 2)`–`r num(100 * hazard_semi, 2)`% durante los primeros seis
 meses, empieza a crecer hacia el día 180 y se dispara en el último mes
 (`r num(100 * hazard_max, 2)`% por día): a mayor inactividad, mayor riesgo de
-fuga.
+fuga por lo que la fuga se concentra en la cola derecha de la inactividad.
 
 ```{r km-hazard, fig.cap=paste0("Riesgo diario de fuga por tramo de inactividad: crece de ", num(100 * hazard_min, 2), "% a ", num(100 * hazard_max, 2), "% por día (", num(crec_hazard, 1), " veces de principio a fin del año). El silencio del cliente es la única señal previa: la acción de retención se dispara por inactividad, no por perfil."), fig.width=6.2, fig.height=2.2, fig.pos="H"}
 # Figura 6: hazard actuarial por tramos de inactividad =====================================================
@@ -660,7 +660,7 @@ ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
 ```
 
 
-La segunda pregunta es si existe un segmento que fuga más rápido:
+La tercer pregunta es si existe un segmento que fuga más rápido:
 las comparaciones por segmento (Figura \@ref(fig:km-segmentos)) muestran que no se distingue
 un perfil con fuga más rápida. 
 
@@ -671,7 +671,9 @@ ignoraron o cancelaron su suscripción a las promociones tampoco se detectan dif
 (p = `r num(p_lr_prom, 3)`).
 
 \begin{notatecnica}
-  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere). Satisfacción: $\\chi^2$ = `r num(chisq_sat, 2)` (1 g.l.); promociones: $\\chi^2$ = `r num(chisq_prom, 2)` (2 g.l.). Ningún p alcanza 0.05.
+  Contraste de igual permanencia entre grupos (prueba log-rank; H0 = misma curva de supervivencia en ambos grupos; H1 = al menos una curva difiere). Satisfacción: $\\chi^2$ = `r num(chisq_sat, 2)` (1 g.l.), p = `r num(p_lr_sat, 3)`; promociones: $\\chi^2$ = `r num(chisq_prom, 2)` (2 g.l.), p = `r num(p_lr_prom, 3)`.
+  
+  Ningún p alcanza 0.05.
 \end{notatecnica}
 
 ```{r km-segmentos, fig.cap=paste0("Permanencia según satisfacción y respuesta a promociones: las curvas se traslapan (log-rank p=", num(p_lr_sat, 3), " y p=", num(p_lr_prom, 3), "); ningún segmento retiene mejor que otro."), fig.width=6.4, fig.height=3.2}
