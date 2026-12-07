@@ -359,9 +359,9 @@ explícita, y son las que definen el análisis:
 # Tabla resumen de transformaciones (antes -> después) =================================================================
 transformaciones <- data.frame(
   Paso     = c("Lectura", "Duplicados", "Perdidos", "Extremos",
-               "Evento", "Tiempo", "Satisfacción"),
+               "Evento", "Tiempo", "Satisfacción", "Estado"),
   Decisión = c("CSV crudo → datos", "Verificación", "Verificación", "Verificación",
-               "Construcción", "Construcción", "Agrupación"),
+               "Construcción", "Construcción", "Agrupación", "Construcción"),
   Detalle  = c(paste0(num(num_vars, 0), " columnas tal como se reciben"),
                paste0(num(n_duplicados, 0), " duplicados → sin acción"),
                paste0(num(n_perdidos, 0), " perdidos → sin imputación"),
@@ -370,8 +370,8 @@ transformaciones <- data.frame(
                sprintf("Last\\_Purchase\\_Days\\_Ago → días de inactividad (%s–%s)",
                        num(dias_min, 0), num(dias_max, 0)),
                sprintf("Satisfaction\\_Score 1–2 → «Baja» (%s); 3–5 → «Alta» (%s)",
-                       num(n_baja, 0), num(n_alta, 0)))
-)
+                       num(n_baja, 0), num(n_alta, 0)),
+               "Target\\_Churn → Fugado/Activo (para figuras y tablas por estado)"))
 tabla(transformaciones, caption = "Decisiones de limpieza y construcción de variables (antes → después).", anchos = "m{1.8cm}m{2.2cm}p{9.4cm}")
 ```
 
