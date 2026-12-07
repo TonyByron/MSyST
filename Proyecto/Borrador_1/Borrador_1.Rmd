@@ -302,30 +302,41 @@ por correo. La dirección pregunta qué modificación al servicio retiene más
 clientes: cada punto de retención preserva el ingreso que el cliente genera
 sin costo de adquisición.
 
-**Propuesta.** Responder con un
-**análisis de supervivencia**, que estudia
-**_cuánto tarda en ocurrir un evento_**. Aquí el _evento_ es la **_fuga_**
-(el cliente marcado como abandonado) y el _tiempo_ es la **_inactividad_**:
-los días transcurridos desde su última compra. La elección no es decorativa:
-el registro disponible no fecha las bajas ni las compras, así que el único
-tiempo reconstruible es la inactividad (justificación completa en la sección
-de construcción del par de supervivencia). Esta técnica aporta dos
-herramientas útiles para decidir:
+**Propuesta.** Responder a esta pregunta mediante un **análisis de supervivencia**,
+una técnica estadística que estudia
+**_cuánto tiempo transcurre hasta que ocurre un evento_**
+(es decir, el suceso de interés que el modelo observa para medir su tiempo de ocurrencia).
+En este contexto, el _evento_ es la **_fuga_**
+(el fenómeno de negocio que se analiza, definido como un cliente marcado como **abandonado**)
+y el _tiempo_ corresponde a la **_inactividad_**,
+(medida como los días transcurridos desde la **última compra**).
+Esta elección responde a una _limitación de los datos_:
+como el registro disponible no consigna las *fechas exactas* de *bajas* ni de *compras*,
+la **_inactividad_** es la única variable temporal que puede *reconstruirse con fiabilidad*
+(el sustento detallado se presenta en la sección de **_construcción del par de supervivencia_**).
+Para apoyar la toma de decisiones, esta metodología aporta dos herramientas principales:
 
-* Una **línea de tiempo del riesgo** (en qué días conviene actuar).
-* Una **comparación entre grupos** (¿retiene más quien responde promociones?).
+-	**Evolución del riesgo en el tiempo**: permite identificar en qué etapas o días
+resulta más oportuno intervenir para frenar el abandono.
+-	**Comparativa entre perfiles**: evalúa si la retención es superior entre
+distintos perfiles de clientes.
 
 Un cliente que no ha fugado al cierre del análisis
 simplemente aporta la información de que sobrevivió hasta su último registro
 (censura); no se le descarta.
 
-**Alcance y límites.** El análisis decide (1) a qué grado de inactividad
-se concentra la fuga y (2) si algún segmento observable fuga más rápido que
-otro (¿a quién apuntar?), y evalúa (3) si promociones y soporte están
-asociados a la retención (¿qué modificar del servicio?). No decide: montos de
-incentivos, cadencia de contacto ni diseño de campañas — esas decisiones
-requieren información que la base no registra (fecha de alta, compras
-fechadas, fecha de baja). Con las tres respuestas, la dirección puede fijar
+**Alcance y límites.** El análisis decide 
+
+1. A qué grado de inactividad se concentra la fuga.
+2. Si algún segmento observable fuga más rápido que otro (¿a quién apuntar?).
+3. Evalúa si promociones y soporte están asociados a la retención (¿qué modificar del servicio?).
+
+No decide:
+
+* Montos de incentivos.
+* Cadencia de contacto ni diseño de campañas.
+
+Con las tres respuestas, la dirección puede fijar
 cuándo actuar, a quién apuntar y qué del servicio revisar primero.
 
 # La base y su limpieza
@@ -341,16 +352,14 @@ explícita, y son las que definen el análisis:
 # Tabla resumen de transformaciones (antes -> después) =================================================================
 transformaciones <- data.frame(
   Paso     = c("Lectura", "Duplicados", "Perdidos", "Extremos",
-               "Categóricas", "Evento", "Tiempo", "Satisfacción"),
+               "Evento", "Tiempo", "Satisfacción"),
   Decisión = c("CSV crudo → datos", "Verificación", "Verificación", "Verificación",
-               "Recodificación", "Construcción", "Construcción", "Agrupación"),
+               "Construcción", "Construcción", "Agrupación"),
   Detalle  = c(paste0(num(num_vars, 0), " columnas tal como se reciben"),
                paste0(num(n_duplicados, 0), " duplicados → sin acción"),
                paste0(num(n_perdidos, 0), " perdidos → sin imputación"),
-               paste0(num(sum(outliers), 0), " fuera de 1.5×IQR en las ", length(outliers), " numéricas → sin truncado"),
-               "Gender y Promotion\\_Response a factor; Email\\_Opt\\_In y Target\\_Churn de texto «True/False» a lógico",
-               sprintf("Target\\_Churn → evento (1 fuga, 0 retención): %s fugas (%s\\%%)",
-                       num(num_eventos, 0), num(100 * pct_churn)),
+               paste0(num(sum(outliers), 0), " fuera de rango en las ", length(outliers), " variables numéricas → sin truncado"),
+               sprintf("Target\\_Churn → evento (1 fuga, 0 retención)"),
                sprintf("Last\\_Purchase\\_Days\\_Ago → días de inactividad (%s–%s)",
                        num(dias_min, 0), num(dias_max, 0)),
                sprintf("Satisfaction\\_Score 1–2 → «Baja» (%s); 3–5 → «Alta» (%s)",
@@ -362,19 +371,20 @@ tabla(transformaciones, caption = "Decisiones de limpieza y construcción de var
 La construcción del **par de supervivencia** define el análisis completo; la
 fijamos en tres piezas:
 
-* **Evento de falla:** la fuga (`Target_Churn`; 1 = el cliente abandonó,
-0 = seguía activo). Un 0 no significa «el cliente no fugará»: significa que
-**su evento no se observó** dentro de la ventana (indicador de censura).
+* **Evento de falla:** la fuga (`Target_Churn`).
+Un 0 (cliente que no ha fugado) al cierre del análisis
+simplemente aporta la información de que sobrevivió al final de la ventana.
 * **Tiempo de supervivencia:** días de inactividad
 (`Last_Purchase_Days_Ago`) al cierre, entre `r num(dias_min, 0)` y
 `r num(dias_max, 0)` días.
-* **Variables de segregación:** los rasgos observables del cliente (perfil
+* **Variables de agrupación:** los rasgos observables del cliente (perfil
 demográfico y económico, comportamiento, experiencia de servicio) contra los
 que se contrastan las curvas; las comparaciones usan satisfacción y respuesta
 a promociones.
 
-El reloj es la inactividad porque la base no registra fecha de alta, compras
-fechadas ni fecha de baja: de cada cliente solo hay una fotografía al cierre
+El tiempo del análisis se mide en días de inactividad
+porque la base no registra fecha de alta ni fecha de baja y las compras
+no estan fechadas; de cada cliente solo hay un registro al cierre
 del año. El tiempo se define entonces hacia atrás, desde la última compra
 hasta el cierre, con un origen común. Tres consecuencias declaradas:
 
@@ -382,22 +392,16 @@ hasta el cierre, con un origen común. Tres consecuencias declaradas:
 distribución del tiempo de inactividad con que la tienda declara la fuga,
 que es la que una acción de retención puede actuar.
 * La censura es **derecha de tipo I**: los clientes sin fuga aportan la
-información de que seguían activos al cierre; su evento, si llega, queda más
-allá de la ventana y se trata como «sin evento observado», no como «sin
-riesgo».
-* Si la regla con que la tienda declara la fuga sigue otro reloj
+información de que seguían activos al cierre.
+* Si la regla con que la tienda declara la fuga se basa en otra forma de registro
 (antigüedad, calendario), este registro no puede distinguirlo: las
-conclusiones valen para el reloj de inactividad declarado.
+conclusiones valen para el los días de inactividad.
 
 # ¿Quiénes son y cómo compran? (exploración)
 
 El perfil del cliente es amplio y balanceado. La Tabla
 \@ref(tab:resumen-perfil) condensa las variables demográficas, económicas y
-de comportamiento: ingresos de `r num(ingreso_rango[1], 0)` a
-`r num(ingreso_rango[2], 0)` miles de dólares, edades de
-`r num(edad_rango[1], 0)` a `r num(edad_rango[2], 0)` años y una antigüedad
-que llega a `r num(antig_rango[2], 0)` años; ni el gasto ni las compras ni
-las transacciones promedio muestran valores extremos
+de comportamiento; ninguna de las variables numéricas muestra valores extremos
 (Figura \@ref(fig:extremos)). En género el público se reparte en tres bloques
 casi iguales (`r num(pct_mujer, 0)`% mujeres, `r num(pct_hombre, 0)`% hombres,
 `r num(pct_otro, 0)`% otro; Figura \@ref(fig:perfil)).
@@ -598,7 +602,9 @@ ggplot(hazard_tbl, aes(Tramo, 100 * hazard_dia)) +
   geom_col(fill = col_acento, color = "white") +
   geom_text(aes(label = sprintf("%.2f%%", 100 * hazard_dia)),
             vjust = -0.4, size = 2.8) +
-  scale_y_continuous(labels = label_number(suffix = "%")) +
+  # Espacio superior para que la etiqueta de la barra más alta no se corte
+  scale_y_continuous(labels = label_number(suffix = "%"),
+                     expand = expansion(mult = c(0, 0.12))) +
   labs(title = "Probabilidad de fuga por día según inactividad",
        x = "Días desde la última compra",
        y = "Fuga por día")
