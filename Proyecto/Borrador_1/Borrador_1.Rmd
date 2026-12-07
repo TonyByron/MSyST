@@ -242,18 +242,18 @@ tabla_cox_fmt <- data.frame(
   Variable = nombres,
   HR = formatC(hr_tbl, format = "f", digits = 3),
   IC = sprintf("[%.4f, %.4f]", ic_tbl[, 1], ic_tbl[, 2]),
-  Lectura = c("cada año más de edad apenas mueve el riesgo",
-              "sin efecto apreciable al comparar niveles de ingreso",
-              "cada 1,000 USD más de gasto no cambia el riesgo de fuga",
-              "más antigüedad no protege ni penaliza",
-              "más compras al año apenas mueve el riesgo",
-              "el tamaño de la transacción no define la fuga",
-              "devolver productos no se asocia con la fuga",
-              "contactar más a soporte no se asocia con la fuga",
-              "un punto más de satisfacción no cambia el riesgo",
-              "aceptar correos no cambia el riesgo",
-              "responder la campaña no cambia el riesgo",
-              "cancelar la campaña no cambia el riesgo"
+  Lectura = c("sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto detectable (el más cercano)",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable",
+              "sin efecto apreciable"
   ),
   p = formatC(cf[, 5], format = "f", digits = 3)
 )
@@ -712,20 +712,25 @@ g_sat + g_prom
 ```
 
 Para ponderar todas las variables a la vez, el modelo de Cox estima cuánto
-multiplica cada característica el riesgo de fuga manteniendo el resto constante
-(Tabla \@ref(tab:cox-tabla)). El HR es fácil de leer: es **una multiplicación del
+multiplica cada característica el riesgo de fuga
+si el resto de características se mantienen constantes
+(Tabla \@ref(tab:cox-tabla)). El HR es **una multiplicación del
 riesgo**, siempre respecto a un cliente igual en todo lo demás pero un paso
-más arriba en esa característica. **HR = 1** significa que la característica no
-cambia la fuga; **HR mayor que 1** que cada paso adicional la aumenta (HR = 2
-sería doble riesgo por paso); **HR menor que 1** que cada paso la protege
+más arriba en esa característica.
+
+**HR = 1** significa que la característica no
+cambia la fuga; **HR > 1** que cada paso adicional aumenta la fuga (HR = 2
+sería doble riesgo por paso); **HR < 1** que cada paso disminuye la fuga
 (HR = 0.5, mitad). **En la Tabla 4 todos los HR son casi 1 y su rango plausible
-(IC 95%) encierra al 1.0**: ninguna característica del cliente mueve la fuga;
-la más cercana a ser señal (gasto total: HR de 1.031 por cada 1,000 USD) tiene
+(IC 95%) encierra al 1.0**: no hay evidencia de que alguna característica
+del cliente mueva la fuga;
+la más cercana a ser significativa (gasto total: HR de 1.031 por cada 1,000 USD) tiene
 p = `r num(cox_min_p, 3)` y no alcanza el umbral de 0.05.
 
 ```{r cox-tabla}
 # Tabla del modelo de Cox (HR legibles) ================================================================================
 tabla(tabla_cox_fmt,
+      anchos = "p{3.2cm}ccp{4.2cm}c",
       caption = paste0("Modelo de Cox: cada HR es cuánto multiplica el riesgo de fuga por un paso más en esa variable, con todo lo demás constante. HR = 1, sin efecto; HR arriba de 1 lo aumenta; abajo de 1 lo reduce. Ningún intervalo de confianza al 95 por ciento excluye al 1.0: ninguna variable mueve el riesgo de forma detectable."))
 ```
 
